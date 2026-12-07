@@ -5,6 +5,8 @@ import DashboardLayout from "./components/layout/DashboardLayout";
 import Sidebar from "./components/layout/Sidebar";
 import Header from "./components/layout/Header";
 import { getNextLoginImageIndex } from "./utils/loginCarousel";
+import PublicSite from "./pages/PublicSite";
+import buildingImage from "./assets/images/dashboard-building.jpg";
 
 const Dashboard = lazy(() => import("./pages/Dashboard"));
 const Transactions = lazy(() => import("./pages/Transactions"));
@@ -27,6 +29,18 @@ const LOGIN_INTRO_SHOW_MS = 2500;
 const LOGIN_INTRO_SLIDE_MS = 900;
 
 export default function App() {
+  const [routePath, setRoutePath] = useState(() => {
+    const path = window.location.pathname.replace(/\/+$/, "");
+    return path || "/";
+  });
+  const navigate = useCallback((path) => {
+    const nextPath = path.replace(/\/+$/, "") || "/";
+    if (window.location.pathname !== nextPath) {
+      window.history.pushState({}, "", nextPath);
+    }
+    setRoutePath(nextPath);
+    window.scrollTo(0, 0);
+  }, []);
   const [isMobile, setIsMobile] =
   useState(window.innerWidth < 768);
   const [externalAccount, setExternalAccount] = useState("");
@@ -95,6 +109,15 @@ export default function App() {
   const [isSplashVisible, setIsSplashVisible] = useState(true);
   const lastActivityRef = useRef(Date.now());
   const splashTimerRef = useRef(null);
+
+  useEffect(() => {
+    const syncRoute = () => {
+      const path = window.location.pathname.replace(/\/+$/, "");
+      setRoutePath(path || "/");
+    };
+    window.addEventListener("popstate", syncRoute);
+    return () => window.removeEventListener("popstate", syncRoute);
+  }, []);
 
   const startSplash = useCallback((durationMs = 3000) => {
     setIsSplashVisible(true);
@@ -1415,6 +1438,21 @@ if (isPinRecoveryMode) {
     </div>
   );
 }
+  const isLoginRoute = [
+    "/login",
+    "/personal/money-transfer",
+    "/personal/profile",
+  ].includes(routePath);
+  if (!user && !isLoginRoute) {
+    return (
+      <PublicSite
+        path={routePath}
+        navigate={navigate}
+        appLanguage={appLanguage}
+        setAppLanguage={setAppLanguage}
+      />
+    );
+  }
   if (appLoading || authLoading || isSplashVisible) {
     return (
       <div style={{
@@ -1559,6 +1597,7 @@ if (isPinRecoveryMode) {
         signUp={signUp}
         resetPassword={resetPassword}
         authInitError={authInitError}
+        onBackToHome={() => navigate("/")}
       />
     </ThemeProvider>
   );
@@ -1892,6 +1931,7 @@ function LoginContent({
   signUp, 
   resetPassword,
   authInitError,
+  onBackToHome,
 }) {
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
   const [introStage, setIntroStage] = useState("show");
@@ -1933,6 +1973,11 @@ const mobileImages = [
 ];
 
 const displayImages = isMobile ? mobileImages : images;
+
+  const handleLoginImageError = (event) => {
+    event.currentTarget.onerror = null;
+    event.currentTarget.src = buildingImage;
+  };
 
   useEffect(() => {
   setCurrentImageIndex(0);
@@ -1976,6 +2021,28 @@ const displayImages = isMobile ? mobileImages : images;
         overflowX: "hidden",
       }}
     >
+      {onBackToHome && (
+        <button
+          type="button"
+          onClick={onBackToHome}
+          style={{
+            position: "fixed",
+            top: 18,
+            left: 18,
+            zIndex: 6,
+            padding: "9px 13px",
+            border: "1px solid rgba(191,219,254,.25)",
+            borderRadius: 9,
+            color: "#dbeafe",
+            background: "rgba(15,23,42,.72)",
+            cursor: "pointer",
+            fontSize: 12,
+            fontWeight: 600,
+          }}
+        >
+          ← Back to MetroTrust
+        </button>
+      )}
       {introStage !== "done" && (
         <div
           style={{
@@ -2061,6 +2128,7 @@ displayImages.map((img, index) => (
     key={index}
     src={img.image}
     alt=""
+      onError={handleLoginImageError}
     style={{
       position: "fixed",
       inset: 0,
@@ -2100,6 +2168,7 @@ minHeight:"100vh"
     key={index}
     src={img.image}
     alt={img.title}
+    onError={handleLoginImageError}
     style={{
       position: "absolute",
       width: "100%",
