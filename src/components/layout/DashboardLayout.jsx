@@ -91,7 +91,7 @@ export default function DashboardLayout({
           }}
         >
           <div style={{ marginBottom: 5 }}>
-            © 2026 MetroTrust Capital. All rights reserved.
+            © {new Date().getFullYear()} MetroTrust Capital. All rights reserved.
           </div>
           <div>
             Private Banking • Wealth Management • Secure Global Transfers
