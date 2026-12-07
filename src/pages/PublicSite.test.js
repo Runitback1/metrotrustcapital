@@ -10,9 +10,10 @@ const defaultProps = {
 
 afterEach(() => {
   jest.useRealTimers();
+  localStorage.removeItem("theme");
 });
 
-test("automatically advances testimonials every 6.5 seconds", () => {
+test("automatically advances testimonials every 9 seconds", () => {
   jest.useFakeTimers();
   render(<PublicSite {...defaultProps} />);
 
@@ -21,7 +22,7 @@ test("automatically advances testimonials every 6.5 seconds", () => {
   expect(screen.queryByText("Client photo")).not.toBeInTheDocument();
 
   act(() => {
-    jest.advanceTimersByTime(6499);
+    jest.advanceTimersByTime(8999);
   });
   expect(screen.getByText(/i can see the details i need/i)).toBeInTheDocument();
 
@@ -52,6 +53,8 @@ test("rotates homepage photos automatically and supports touch swiping without a
 
   expect(slides[2]).toHaveClass("public-hero-slide-active");
   expect(screen.queryByRole("button", { name: /homepage image/i })).not.toBeInTheDocument();
+  expect(screen.queryByRole("button", { name: /previous client perspective/i })).not.toBeInTheDocument();
+  expect(screen.queryByRole("button", { name: /next client perspective/i })).not.toBeInTheDocument();
 });
 
 test("shows a graceful fallback when a testimonial photo fails to load", () => {
@@ -78,7 +81,7 @@ test("pauses and resumes automatic testimonial rotation", () => {
 
   fireEvent.click(screen.getByRole("button", { name: "Play client perspectives" }));
   act(() => {
-    jest.advanceTimersByTime(6500);
+    jest.advanceTimersByTime(9000);
   });
   expect(screen.getByText(/the transfer steps are easy to follow/i)).toBeInTheDocument();
 });
@@ -86,7 +89,7 @@ test("pauses and resumes automatic testimonial rotation", () => {
 test("opens only sign-in and help-center links in a new tab", () => {
   render(<PublicSite {...defaultProps} />);
 
-  ["/login", "/personal/money-transfer", "/personal/profile", "/learn/help-center"].forEach((href) => {
+  ["/login", "/personal/money-transfer", "/learn/help-center"].forEach((href) => {
     const links = Array.from(document.querySelectorAll(`a[href="${href}"]`));
     expect(links.length).toBeGreaterThan(0);
     links.forEach((link) => {
@@ -96,4 +99,33 @@ test("opens only sign-in and help-center links in a new tab", () => {
   });
 
   expect(document.querySelector('a[href="/personal/virtual-cards"]')).not.toHaveAttribute("target", "_blank");
+  expect(screen.queryByText("My profile")).not.toBeInTheDocument();
+});
+
+test("Get started offers sign-up and help-center choices", () => {
+  const navigate = jest.fn();
+  const { unmount } = render(<PublicSite {...defaultProps} navigate={navigate} />);
+
+  fireEvent.click(screen.getByRole("link", { name: /get started/i }));
+  expect(navigate).toHaveBeenCalledWith("/get-started");
+  unmount();
+
+  render(<PublicSite {...defaultProps} path="/get-started" />);
+  expect(screen.getByRole("heading", { name: /how would you like to continue/i })).toBeInTheDocument();
+  expect(screen.getByRole("link", { name: /sign up/i })).toHaveAttribute("href", "/login");
+  expect(screen.getByRole("link", { name: /contact us/i })).toHaveAttribute("href", "/learn/help-center");
+});
+
+test("homepage header can switch between light and dark themes", () => {
+  localStorage.removeItem("theme");
+  const { container } = render(<PublicSite {...defaultProps} />);
+
+  expect(container.firstChild).not.toHaveClass("public-site-dark");
+  fireEvent.click(screen.getByRole("button", { name: "Switch to dark theme" }));
+  expect(container.firstChild).toHaveClass("public-site-dark");
+  expect(localStorage.getItem("theme")).toBe("dark");
+
+  fireEvent.click(screen.getByRole("button", { name: "Switch to light theme" }));
+  expect(container.firstChild).not.toHaveClass("public-site-dark");
+  expect(localStorage.getItem("theme")).toBe("light");
 });

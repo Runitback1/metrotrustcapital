@@ -72,6 +72,9 @@
 .public-header-actions { display: flex; align-items: center; gap: 21px; white-space: nowrap; }
 .public-login-link { color: #263d54; font-size: 14px; font-weight: 700; }
 .public-login-link:hover { color: #1d5f9e; }
+.public-theme-toggle { display: grid; place-items: center; width: 38px; height: 38px; padding: 8px; border: 1px solid #dce4eb; border-radius: 50%; color: #294b68; background: #fff; cursor: pointer; transition: background .18s ease, color .18s ease, border-color .18s ease; }
+.public-theme-toggle:hover { border-color: #9eb4c7; background: #f2f6f9; }
+.public-theme-toggle svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 .public-button { min-height: 50px; display: inline-flex; align-items: center; justify-content: center; gap: 14px; padding: 0 21px; border: 1px solid #153f68; border-radius: 8px; background: #143f69; color: white !important; font-size: 14px; font-weight: 700; transition: background .18s ease, transform .18s ease, box-shadow .18s ease; }
 .public-button:hover { background: #1d5f9e; transform: translateY(-2px); box-shadow: 0 10px 24px rgba(18,70,117,.2); }
 .public-button-small { min-height: 42px; padding: 0 16px; font-size: 12px; border-radius: 7px; }
@@ -175,7 +178,7 @@
 .public-brand-light b { color: #bac9d6; }
 .public-brand-light .public-brand-mark { background: #234260; }
 .public-footer-brand p { margin: 15px 0 0; color: #9eafbf; font-size: 12px; }
-.public-footer-column h3 { margin: 7px 0 15px; color: #91a7bb; font-size: 10px; text-transform: uppercase; letter-spacing: .14em; }
+.public-footer-column h3 { margin: 7px 0 15px; color: #c1d0dd; font: 400 16px/1.3 "DM Serif Display", Georgia, serif; letter-spacing: 0; text-transform: none; }
 .public-footer-column a { display: block; margin-top: 11px; color: #d5e0e8; font-size: 12px; }
 .public-footer-column a:hover, .public-footer-bottom a:hover { color: white; text-decoration: underline; }
 .public-footer-bottom { display: flex; justify-content: space-between; gap: 18px; padding-top: 19px; border-top: 1px solid rgba(255,255,255,.13); color: #a5b4c1; font-size: 10px; }
@@ -267,8 +270,9 @@
   .public-brand-mark svg { width: 23px; height: 23px; }
   .public-mobile-toggle { width: 38px; height: 38px; margin-left: auto; padding: 9px; display: flex; flex-direction: column; justify-content: center; gap: 5px; border: 1px solid #dce4eb; border-radius: 8px; background: white; cursor: pointer; }
   .public-mobile-toggle span { display: block; width: 100%; height: 2px; border-radius: 3px; background: #25445f; }
-  .public-header-actions { gap: 0; }
+  .public-header-actions { gap: 6px; }
   .public-header-actions .public-login-link { display: none; }
+  .public-header-actions .public-theme-toggle { width: 34px; height: 34px; padding: 7px; }
   .public-header-actions .public-button { min-height: 37px; padding: 0 11px; gap: 6px; font-size: 11px; }
   .public-nav { position: absolute; top: 68px; left: 0; right: 0; height: auto; padding: 8px 18px 15px; display: none; flex-direction: column; align-items: stretch; background: #fff; border-bottom: 1px solid #e5eaf0; box-shadow: 0 18px 25px rgba(22,43,63,.09); }
   .public-nav-open { display: flex; }
@@ -337,6 +341,87 @@
   .public-help-card { padding: 19px; gap: 13px; }
   .public-help-actions { align-items: flex-start; flex-direction: column; gap: 14px; }
   .public-map { height: 260px; }
+}
+
+.public-site-dark { background: #0c1724; color: #e6edf4; }
+.public-site-dark .public-header { background: rgba(13,25,40,.95); border-color: rgba(220,235,247,.1); }
+.public-site-dark .public-brand { color: #edf4fa; }
+.public-site-dark .public-brand b { color: #b6c7d6; }
+.public-site-dark .public-brand-mark { background: #284660; }
+.public-site-dark .public-nav-link,
+.public-site-dark .public-login-link { color: #d3deea; }
+.public-site-dark .public-nav-link:hover,
+.public-site-dark .public-nav-group-open .public-nav-link,
+.public-site-dark .public-login-link:hover { color: #8bc6d1; }
+.public-site-dark .public-nav-expand { color: #c2d0dc; }
+.public-site-dark .public-mega-menu { background: #17283a; border-color: #2b4054; }
+.public-site-dark .public-mega-link:hover { background: #20374c; }
+.public-site-dark .public-mega-link span { color: #edf4fa; }
+.public-site-dark .public-mega-link small { color: #a9bac9; }
+.public-site-dark .public-theme-toggle { color: #f0cb78; background: #1a2a3d; border-color: #344a5f; }
+.public-site-dark .public-theme-toggle:hover { background: #263b51; }
+.public-site-dark .public-hero h1 { color: #edf4fa; }
+.public-site-dark .public-hero-tagline { color: #a6d3d0; }
+.public-site-dark .public-hero-description,
+.public-site-dark .public-section-heading > p,
+.public-site-dark .public-bottom-cta p { color: #b0bfce; }
+.public-site-dark .public-text-link { color: #c6dfec; }
+.public-site-dark .public-hero-note { color: #afbdca; }
+.public-site-dark .public-lock-icon { border-color: #607487; color: #d4e0ea; }
+.public-site-dark .public-hero-scroll { color: #bac7d2; }
+.public-site-dark .public-hero-scroll span { background: #70869a; }
+.public-site-dark .public-trust-strip { background: #142438; }
+.public-site-dark .public-trust-strip strong { color: #e0e9f1; }
+.public-site-dark .public-trust-strip small { color: #adbdcc; }
+.public-site-dark .public-trust-strip > div > span { border-color: #3a5268; color: #a8cbd0; }
+.public-site-dark .public-section-heading h2 { color: #eaf1f7; }
+.public-site-dark .public-feature-card { background: #142438; border-color: #2a4055; }
+.public-site-dark .public-feature-card-large { background: linear-gradient(135deg,#172e43,#1b2b3c); }
+.public-site-dark .public-feature-support { background: #1d2b37; }
+.public-site-dark .public-feature-kicker { color: #aec0ce; }
+.public-site-dark .public-feature-card h3 { color: #e7eef5; }
+.public-site-dark .public-feature-card p { color: #b2c0cd; }
+.public-site-dark .public-feature-cta { color: #a8d1d6; }
+.public-site-dark .public-transfer-orbit { border-color: #456b70; color: #b1dbd3; }
+.public-site-dark .public-transfer-orbit:before,
+.public-site-dark .public-transfer-orbit:after { border-color: #344f58; }
+.public-site-dark .public-transfer-orbit > span { color: #d5efea; background: #28454b; }
+.public-site-dark .public-transfer-orbit > b { color: #304b53; background: #eaf4f1; }
+.public-site-dark .public-bottom-cta { background: linear-gradient(115deg,#17283a,#1a2938); }
+.public-site-dark .public-bottom-cta h2 { color: #edf4fa; }
+.public-site-dark .public-button-light { color: #e2edf6 !important; background: #263c50; border-color: #40596e; }
+.public-site-dark .public-button-light:hover { background: #304c63; }
+.public-site-dark .public-subpage-heading h1,
+.public-site-dark .public-info-copy h1 { color: #eaf1f7; }
+.public-site-dark .public-subpage-heading > p,
+.public-site-dark .public-info-description { color: #b2c0ce; }
+.public-site-dark .public-link-card { background: #142438; border-color: #2a4055; }
+.public-site-dark .public-link-card:hover { border-color: #52718b; }
+.public-site-dark .public-link-card-number { background: #263d52; color: #c4d8e6; }
+.public-site-dark .public-link-card h3 { color: #e6eef5; }
+.public-site-dark .public-link-card p,
+.public-site-dark .public-subpage-help { color: #afbecb; }
+.public-site-dark .public-link-card > .public-arrow,
+.public-site-dark .public-subpage-help a,
+.public-site-dark .public-help-actions a { color: #a9d1db; }
+.public-site-dark .public-info-bullets li { color: #c0ccd7; }
+.public-site-dark .public-info-art { background-color: #1a2b3d; }
+.public-site-dark .public-info-art-card { background: radial-gradient(circle at 75% 22%,#294253,transparent 42%), linear-gradient(135deg,#1c3448,#202f3b); }
+.public-site-dark .public-info-art-transfer { background: radial-gradient(circle at 50% 50%,#263d4c,#172735 72%); }
+.public-site-dark .public-help-card { background: #142438; border-color: #2a4055; }
+.public-site-dark .public-help-card h2 { color: #e6eef5; }
+.public-site-dark .public-help-card p { color: #b2c0cd; }
+.public-site-dark .public-help-card a { color: #a9d1db; }
+.public-site-dark .public-map { background: #142438; border-color: #2a4055; }
+.public-site-dark .public-map-label { background: rgba(20,36,56,.92); border-color: #496075; color: #dbe7f0; }
+.public-site-dark .public-map-label span { color: #acbdca; }
+.public-site-dark .public-mobile-toggle { background: #1a2a3d; border-color: #344a5f; }
+.public-site-dark .public-mobile-toggle span { background: #d7e3ed; }
+
+@media (max-width: 700px) {
+  .public-site-dark .public-nav { background: #122235; border-color: #2a4055; }
+  .public-site-dark .public-nav-group { border-color: #263a4d; }
+  .public-site-dark .public-mega-menu { background: #122235; }
 }
 
 @media (prefers-reduced-motion: reduce) {

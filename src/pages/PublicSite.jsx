@@ -17,7 +17,6 @@ const navGroups = [
     links: [
       { label: "Money transfer", href: "/personal/money-transfer", detail: "Manage your transfers" },
       { label: "Virtual cards", href: "/personal/virtual-cards", detail: "Pay with confidence online" },
-      { label: "My profile", href: "/personal/profile", detail: "Your account, your way" },
     ],
   },
   {
@@ -48,6 +47,15 @@ const navGroups = [
 ];
 
 const pages = {
+  "/get-started": {
+    eyebrow: "Start with MetroTrust",
+    title: "How would you like to continue?",
+    intro: "Choose to sign up for an account or contact our team for help.",
+    links: [
+      { label: "Sign up", href: "/login", detail: "Create your MetroTrust account." },
+      { label: "Contact us", href: "/learn/help-center", detail: "Get help from our support team." },
+    ],
+  },
   "/personal": {
     eyebrow: "Banking that fits your life",
     title: "Personal banking, made more straightforward.",
@@ -191,7 +199,7 @@ function Brand({ navigate, light = false }) {
   );
 }
 
-function SiteHeader({ navigate }) {
+function SiteHeader({ navigate, isDarkTheme, toggleTheme }) {
   const [openMenu, setOpenMenu] = useState("");
   const [mobileOpen, setMobileOpen] = useState(false);
 
@@ -250,7 +258,25 @@ function SiteHeader({ navigate }) {
         </nav>
         <div className="public-header-actions">
           <PublicLink href="/login" navigate={navigate} className="public-login-link">Log in</PublicLink>
-          <PublicLink href="/login" navigate={navigate} className="public-button public-button-small">Get started <ArrowIcon /></PublicLink>
+          <button
+            type="button"
+            className="public-theme-toggle"
+            aria-label={`Switch to ${isDarkTheme ? "light" : "dark"} theme`}
+            title={`Switch to ${isDarkTheme ? "light" : "dark"} theme`}
+            onClick={toggleTheme}
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              {isDarkTheme ? (
+                <>
+                  <circle cx="12" cy="12" r="4" />
+                  <path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42" />
+                </>
+              ) : (
+                <path d="M20.2 15.4A8.5 8.5 0 0 1 8.6 3.8 8.5 8.5 0 1 0 20.2 15.4Z" />
+              )}
+            </svg>
+          </button>
+          <PublicLink href="/get-started" navigate={navigate} className="public-button public-button-small">Get started <ArrowIcon /></PublicLink>
         </div>
       </div>
     </header>
@@ -336,7 +362,7 @@ function HomePage({ navigate }) {
 
     const timer = window.setInterval(() => {
       setTestimonialIndex((index) => (index + 1) % testimonials.length);
-    }, 6500);
+    }, 9000);
     return () => window.clearInterval(timer);
   }, [isPaused]);
 
@@ -445,8 +471,6 @@ function HomePage({ navigate }) {
 
       <section className="public-quote-section">
         <div className="public-quote-top"><span className="public-eyebrow">A simpler experience</span><div className="public-quote-controls">
-          <button type="button" aria-label="Previous client perspective" onClick={() => setTestimonialIndex((i) => (i + testimonials.length - 1) % testimonials.length)}>←</button>
-          <button type="button" aria-label="Next client perspective" onClick={() => setTestimonialIndex((i) => (i + 1) % testimonials.length)}>→</button>
           <button
             type="button"
             aria-label={isPaused ? "Play client perspectives" : "Pause client perspectives"}
@@ -474,7 +498,6 @@ function HomePage({ navigate }) {
             <div className="public-quote-attribution"><span><b>{activeTestimonial.role}</b><small>Illustrative client perspective</small></span></div>
           </div>
         </div>
-        <div className="public-quote-disclaimer">Illustrative quotes and stock portraits shown for design purposes; not verified customer statements.</div>
       </section>
 
       <section className="public-bottom-cta">
@@ -593,6 +616,13 @@ function LocationPage() {
 }
 
 export default function PublicSite({ path, navigate, appLanguage, setAppLanguage }) {
+  const [isDarkTheme, setIsDarkTheme] = useState(() => localStorage.getItem("theme") === "dark");
+  const toggleTheme = () => {
+    const nextIsDarkTheme = !isDarkTheme;
+    localStorage.setItem("theme", nextIsDarkTheme ? "dark" : "light");
+    setIsDarkTheme(nextIsDarkTheme);
+  };
+
   let page;
   if (path === "/") {
     page = <HomePage navigate={navigate} />;
@@ -611,8 +641,8 @@ export default function PublicSite({ path, navigate, appLanguage, setAppLanguage
   }
 
   return (
-    <div className="public-site">
-      <SiteHeader navigate={navigate} />
+    <div className={`public-site${isDarkTheme ? " public-site-dark" : ""}`}>
+      <SiteHeader navigate={navigate} isDarkTheme={isDarkTheme} toggleTheme={toggleTheme} />
       {page}
       <SiteFooter navigate={navigate} />
     </div>
