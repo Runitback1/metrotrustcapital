@@ -617,11 +617,20 @@ function LocationPage() {
 
 export default function PublicSite({ path, navigate, appLanguage, setAppLanguage }) {
   const [isDarkTheme, setIsDarkTheme] = useState(() => localStorage.getItem("theme") === "dark");
+  const [isHomeIntroVisible, setIsHomeIntroVisible] = useState(() =>
+    path === "/" && !window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches
+  );
   const toggleTheme = () => {
     const nextIsDarkTheme = !isDarkTheme;
     localStorage.setItem("theme", nextIsDarkTheme ? "dark" : "light");
     setIsDarkTheme(nextIsDarkTheme);
   };
+
+  useEffect(() => {
+    if (!isHomeIntroVisible) return undefined;
+    const timer = window.setTimeout(() => setIsHomeIntroVisible(false), 3000);
+    return () => window.clearTimeout(timer);
+  }, [isHomeIntroVisible]);
 
   let page;
   if (path === "/") {
@@ -643,6 +652,14 @@ export default function PublicSite({ path, navigate, appLanguage, setAppLanguage
   return (
     <div className={`public-site${isDarkTheme ? " public-site-dark" : ""}`}>
       <SiteHeader navigate={navigate} isDarkTheme={isDarkTheme} toggleTheme={toggleTheme} />
+      {isHomeIntroVisible && (
+        <div className="public-home-splash" role="status" aria-label="Loading MetroTrust Capital homepage">
+          <div className="public-home-splash-content">
+            <Brand navigate={navigate} light />
+            <span className="public-home-splash-progress" aria-hidden="true" />
+          </div>
+        </div>
+      )}
       {page}
       <SiteFooter navigate={navigate} />
     </div>
