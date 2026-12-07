@@ -119,6 +119,25 @@ export default function App() {
     return () => window.removeEventListener("popstate", syncRoute);
   }, []);
 
+  useEffect(() => {
+    const initialSplash = document.getElementById("initial-home-splash");
+    const removeInitialSplash = () => {
+      initialSplash?.remove();
+      document.documentElement.classList.remove("homepage-preloading");
+    };
+
+    if (
+      routePath !== "/" ||
+      !document.documentElement.classList.contains("homepage-preloading")
+    ) {
+      removeInitialSplash();
+      return undefined;
+    }
+
+    const timer = window.setTimeout(removeInitialSplash, 3000);
+    return () => window.clearTimeout(timer);
+  }, [routePath]);
+
   const startSplash = useCallback((durationMs = 3000) => {
     setIsSplashVisible(true);
 

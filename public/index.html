@@ -16,6 +16,89 @@
         document.head.appendChild(dynamicIcon);
       })();
     </script>
+    <script>
+      (function () {
+        var reducedMotion =
+          window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        if (window.location.pathname === "/" && !reducedMotion) {
+          document.documentElement.classList.add("homepage-preloading");
+        }
+      })();
+    </script>
+    <style>
+      #initial-home-splash {
+        display: none;
+      }
+      html.homepage-preloading,
+      html.homepage-preloading body {
+        background: #0c1c2d;
+      }
+      html.homepage-preloading #initial-home-splash {
+        position: fixed;
+        inset: 0;
+        z-index: 2147483647;
+        display: grid;
+        place-items: center;
+        background: radial-gradient(circle at 50% 42%, #183653, #0c1c2d 68%);
+        color: #edf4fa;
+        font-family: Georgia, "Times New Roman", serif;
+      }
+      .initial-splash-content {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 28px;
+      }
+      .initial-splash-brand {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        font-size: 21px;
+        font-weight: 700;
+        letter-spacing: -0.3px;
+      }
+      .initial-splash-brand b {
+        color: #bac9d6;
+        font-weight: 500;
+      }
+      .initial-splash-mark {
+        display: grid;
+        width: 48px;
+        height: 48px;
+        place-items: center;
+        border-radius: 15px;
+        background: #234260;
+      }
+      .initial-splash-mark svg {
+        width: 33px;
+        height: 33px;
+        fill: none;
+        stroke: #d9e8f7;
+        stroke-width: 2;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .initial-splash-progress {
+        width: 130px;
+        height: 2px;
+        overflow: hidden;
+        border-radius: 2px;
+        background: rgba(215, 232, 246, 0.2);
+      }
+      .initial-splash-progress::after {
+        display: block;
+        width: 40%;
+        height: 100%;
+        border-radius: inherit;
+        background: #a8d7dc;
+        content: "";
+        animation: initial-splash-sweep 1.3s ease-in-out infinite;
+      }
+      @keyframes initial-splash-sweep {
+        from { transform: translateX(-100%); }
+        to { transform: translateX(250%); }
+      }
+    </style>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#0d1b2a" />
     <meta
@@ -62,6 +145,19 @@
   </head>
   <body>
     <noscript>You need to enable JavaScript to run this app.</noscript>
+    <div id="initial-home-splash" aria-hidden="true">
+      <div class="initial-splash-content">
+        <div class="initial-splash-brand">
+          <span class="initial-splash-mark" aria-hidden="true">
+            <svg viewBox="0 0 42 42">
+              <path d="M5 17 21 6l16 11M8 20h26M10 33V21l6 8 5-9 5 9 6-8v12M8 36h26" />
+            </svg>
+          </span>
+          <span>MetroTrust <b>Capital</b></span>
+        </div>
+        <span class="initial-splash-progress"></span>
+      </div>
+    </div>
     <div id="root"></div>
     <!--
       This HTML file is a template.

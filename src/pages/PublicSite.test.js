@@ -13,23 +13,6 @@ afterEach(() => {
   localStorage.removeItem("theme");
 });
 
-test("shows the branded homepage intro for three seconds", () => {
-  jest.useFakeTimers();
-  render(<PublicSite {...defaultProps} />);
-
-  expect(screen.getByRole("status", { name: "Loading MetroTrust Capital homepage" })).toBeInTheDocument();
-
-  act(() => {
-    jest.advanceTimersByTime(2999);
-  });
-  expect(screen.getByRole("status", { name: "Loading MetroTrust Capital homepage" })).toBeInTheDocument();
-
-  act(() => {
-    jest.advanceTimersByTime(1);
-  });
-  expect(screen.queryByRole("status", { name: "Loading MetroTrust Capital homepage" })).not.toBeInTheDocument();
-});
-
 test("automatically advances testimonials every 9 seconds", () => {
   jest.useFakeTimers();
   render(<PublicSite {...defaultProps} />);
