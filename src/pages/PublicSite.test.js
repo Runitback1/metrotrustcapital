@@ -130,15 +130,39 @@ test("homepage header can switch between light and dark themes", () => {
   expect(localStorage.getItem("theme")).toBe("light");
 });
 
+test("keeps the welcome and primary account actions in English across public languages", () => {
+  ["es", "fr"].forEach((language) => {
+    const { unmount } = render(<PublicSite {...defaultProps} appLanguage={language} />);
+
+    expect(screen.getByRole("heading", { name: /Welcome to MetroTrust Capital\s*\./ })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Log in" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Get started" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Log in to your account" })).toBeInTheDocument();
+    unmount();
+  });
+});
+
+test("shows the seasonal brand hat in December and removes it in January", () => {
+  jest.useFakeTimers();
+  jest.setSystemTime(new Date("2026-12-15T12:00:00"));
+  const { container, rerender } = render(<PublicSite {...defaultProps} />);
+
+  expect(container.querySelector(".public-christmas-hat")).toBeInTheDocument();
+
+  jest.setSystemTime(new Date("2027-01-01T12:00:00"));
+  rerender(<PublicSite {...defaultProps} />);
+  expect(container.querySelector(".public-christmas-hat")).not.toBeInTheDocument();
+});
+
 test.each([
-  ["es", /Le damos la bienvenida a MetroTrust Capital/, "Personal", "Comenzar"],
-  ["fr", /Bienvenue chez MetroTrust Capital/, "Particuliers", "Commencer"],
-])("renders the public homepage in %s", (language, heading, personalLabel, startLabel) => {
+  ["es", "Personal"],
+  ["fr", "Particuliers"],
+])("renders the public homepage in %s", (language, personalLabel) => {
   render(<PublicSite {...defaultProps} appLanguage={language} />);
 
-  expect(screen.getByRole("heading", { name: heading })).toBeInTheDocument();
+  expect(screen.getByRole("heading", { name: /Welcome to MetroTrust Capital\s*\./ })).toBeInTheDocument();
   expect(screen.getByRole("link", { name: personalLabel })).toBeInTheDocument();
-  expect(screen.getByRole("link", { name: new RegExp(startLabel) })).toBeInTheDocument();
+  expect(screen.getByRole("link", { name: "Get started" })).toBeInTheDocument();
 });
 
 test("language selection updates translated public-page copy", () => {

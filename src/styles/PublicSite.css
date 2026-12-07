@@ -38,8 +38,9 @@
 }
 .public-brand { display: inline-flex; align-items: center; gap: 10px; white-space: nowrap; color: #172a3e; font: 700 17px/1 "Lora", Georgia, serif; letter-spacing: -.35px; }
 .public-brand b { font-weight: 500; color: #5e7184; }
-.public-brand-mark { width: 36px; height: 36px; border-radius: 12px; display: grid; place-items: center; background: #10243a; }
+.public-brand-mark { position: relative; width: 36px; height: 36px; border-radius: 12px; display: grid; place-items: center; background: #10243a; }
 .public-brand-mark svg { width: 26px; height: 26px; fill: none; stroke: #d9e8f7; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.public-brand-mark .public-christmas-hat { position: absolute; top: -8px; right: -7px; z-index: 1; width: 24px; height: 21px; overflow: visible; stroke: none; transform: rotate(12deg); pointer-events: none; }
 .public-nav { display: flex; align-items: stretch; justify-content: center; gap: 5px; height: 100%; }
 .public-nav-group { position: relative; display: flex; align-items: center; }
 .public-nav-link { padding: 12px 9px; font-size: 14px; font-weight: 600; color: #435367; transition: color .18s ease; }

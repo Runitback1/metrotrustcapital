@@ -191,12 +191,21 @@ function PublicLink({ href, navigate, children, className = "", ...props }) {
 }
 
 function Brand({ navigate, light = false }) {
+  const isChristmasSeason = new Date().getMonth() === 11;
+
   return (
     <PublicLink href="/" navigate={navigate} className={`public-brand${light ? " public-brand-light" : ""}`}>
       <span className="public-brand-mark" aria-hidden="true">
         <svg viewBox="0 0 42 42" role="presentation">
           <path d="M5 17 21 6l16 11M8 20h26M10 33V21l6 8 5-9 5 9 6-8v12M8 36h26" />
         </svg>
+        {isChristmasSeason && (
+          <svg className="public-christmas-hat" viewBox="0 0 28 24" role="presentation">
+            <path d="M4 17.5 18.5 2c2.2 5.3 2.8 9.5 3.8 12.6L4 17.5Z" fill="#c9343f" />
+            <path d="M3 16.4c5.8-2.1 12-1.6 20.5 1.1l-1.5 3.2c-7.9-2.4-13.5-2.9-20-.8l1-3.5Z" fill="#fff" />
+            <circle cx="19" cy="2.7" r="2.4" fill="#fff" />
+          </svg>
+        )}
       </span>
       <span>MetroTrust <b>Capital</b></span>
     </PublicLink>
