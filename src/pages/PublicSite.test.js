@@ -129,3 +129,28 @@ test("homepage header can switch between light and dark themes", () => {
   expect(container.firstChild).not.toHaveClass("public-site-dark");
   expect(localStorage.getItem("theme")).toBe("light");
 });
+
+test.each([
+  ["es", /Le damos la bienvenida a MetroTrust Capital/, "Personal", "Comenzar"],
+  ["fr", /Bienvenue chez MetroTrust Capital/, "Particuliers", "Commencer"],
+])("renders the public homepage in %s", (language, heading, personalLabel, startLabel) => {
+  render(<PublicSite {...defaultProps} appLanguage={language} />);
+
+  expect(screen.getByRole("heading", { name: heading })).toBeInTheDocument();
+  expect(screen.getByRole("link", { name: personalLabel })).toBeInTheDocument();
+  expect(screen.getByRole("link", { name: new RegExp(startLabel) })).toBeInTheDocument();
+});
+
+test("language selection updates translated public-page copy", () => {
+  const setAppLanguage = jest.fn();
+  const props = { ...defaultProps, path: "/learn/language", appLanguage: "es", setAppLanguage };
+  const { rerender } = render(<PublicSite {...props} />);
+
+  expect(screen.getByRole("heading", { name: "Elija su idioma." })).toBeInTheDocument();
+  fireEvent.click(screen.getByRole("button", { name: /Français/ }));
+  expect(setAppLanguage).toHaveBeenCalledWith("fr");
+
+  rerender(<PublicSite {...props} appLanguage="fr" />);
+  expect(screen.getByRole("heading", { name: "Choisissez votre langue." })).toBeInTheDocument();
+  expect(screen.getByText("Sélectionné ✓")).toBeInTheDocument();
+});

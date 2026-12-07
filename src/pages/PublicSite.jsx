@@ -4,11 +4,15 @@ import clientExecutiveDeskImage from "../assets/images/client-executive-desk.web
 import clientBusinesswomanOfficeImage from "../assets/images/client-businesswoman-office.webp";
 import clientExecutiveCarImage from "../assets/images/client-executive-car.webp";
 import clientBusinesswomanProfileImage from "../assets/images/client-businesswoman-profile.webp";
+import { translatePublicText } from "../utils/publicSiteI18n";
 import "../styles/PublicSite.css";
 
 const SUPPORT_EMAIL = "support@metrotrustcapital.com";
 const supportLink = `mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent("MetroTrust Capital support inquiry")}`;
 const loginRoutes = new Set(["/login", "/personal/money-transfer", "/personal/profile"]);
+const translate = (language, text) => translatePublicText(language, text);
+const getLinkLabel = (link, language) =>
+  link.href === "/learn/language" ? `🌐 ${language.toUpperCase()}` : translate(language, link.label);
 
 const navGroups = [
   {
@@ -199,9 +203,10 @@ function Brand({ navigate, light = false }) {
   );
 }
 
-function SiteHeader({ navigate, isDarkTheme, toggleTheme }) {
+function SiteHeader({ navigate, isDarkTheme, toggleTheme, language }) {
   const [openMenu, setOpenMenu] = useState("");
   const [mobileOpen, setMobileOpen] = useState(false);
+  const t = (text) => translate(language, text);
 
   const closeMenus = () => {
     setOpenMenu("");
@@ -216,53 +221,56 @@ function SiteHeader({ navigate, isDarkTheme, toggleTheme }) {
           type="button"
           className="public-mobile-toggle"
           aria-expanded={mobileOpen}
-          aria-label={mobileOpen ? "Close navigation" : "Open navigation"}
+          aria-label={t(mobileOpen ? "Close navigation" : "Open navigation")}
           onClick={() => setMobileOpen((open) => !open)}
         >
           <span /><span /><span />
         </button>
-        <nav className={`public-nav${mobileOpen ? " public-nav-open" : ""}`} aria-label="Main navigation">
-          {navGroups.map((group) => (
-            <div className={`public-nav-group${openMenu === group.label ? " public-nav-group-open" : ""}`} key={group.label}>
-              <PublicLink
-                href={group.href}
-                navigate={(href) => { navigate(href); closeMenus(); }}
-                className="public-nav-link"
-              >
-                {group.label}
-              </PublicLink>
-              <button
-                type="button"
-                className="public-nav-expand"
-                aria-label={`Show ${group.label} links`}
-                aria-expanded={openMenu === group.label}
-                onClick={() => setOpenMenu((active) => active === group.label ? "" : group.label)}
-              >
-                <span aria-hidden="true">⌄</span>
-              </button>
-              <div className="public-mega-menu">
-                {group.links.map((link) => (
-                  <PublicLink
-                    href={link.href}
-                    navigate={(href) => { navigate(href); closeMenus(); }}
-                    className="public-mega-link"
-                    key={link.label}
-                  >
-                    <span>{link.label}</span>
-                    <small>{link.detail}</small>
-                  </PublicLink>
-                ))}
+        <nav className={`public-nav${mobileOpen ? " public-nav-open" : ""}`} aria-label={t("Main navigation")}>
+          {navGroups.map((group) => {
+            const groupLabel = t(group.label);
+            return (
+              <div className={`public-nav-group${openMenu === group.label ? " public-nav-group-open" : ""}`} key={group.label}>
+                <PublicLink
+                  href={group.href}
+                  navigate={(href) => { navigate(href); closeMenus(); }}
+                  className="public-nav-link"
+                >
+                  {groupLabel}
+                </PublicLink>
+                <button
+                  type="button"
+                  className="public-nav-expand"
+                  aria-label={t("Show {group} links").replace("{group}", groupLabel)}
+                  aria-expanded={openMenu === group.label}
+                  onClick={() => setOpenMenu((active) => active === group.label ? "" : group.label)}
+                >
+                  <span aria-hidden="true">⌄</span>
+                </button>
+                <div className="public-mega-menu">
+                  {group.links.map((link) => (
+                    <PublicLink
+                      href={link.href}
+                      navigate={(href) => { navigate(href); closeMenus(); }}
+                      className="public-mega-link"
+                      key={link.label}
+                    >
+                      <span>{getLinkLabel(link, language)}</span>
+                      <small>{t(link.detail)}</small>
+                    </PublicLink>
+                  ))}
+                </div>
               </div>
-            </div>
-          ))}
+            );
+          })}
         </nav>
         <div className="public-header-actions">
-          <PublicLink href="/login" navigate={navigate} className="public-login-link">Log in</PublicLink>
+          <PublicLink href="/login" navigate={navigate} className="public-login-link">{t("Log in")}</PublicLink>
           <button
             type="button"
             className="public-theme-toggle"
-            aria-label={`Switch to ${isDarkTheme ? "light" : "dark"} theme`}
-            title={`Switch to ${isDarkTheme ? "light" : "dark"} theme`}
+            aria-label={t(`Switch to ${isDarkTheme ? "light" : "dark"} theme`)}
+            title={t(`Switch to ${isDarkTheme ? "light" : "dark"} theme`)}
             onClick={toggleTheme}
           >
             <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -276,27 +284,28 @@ function SiteHeader({ navigate, isDarkTheme, toggleTheme }) {
               )}
             </svg>
           </button>
-          <PublicLink href="/get-started" navigate={navigate} className="public-button public-button-small">Get started <ArrowIcon /></PublicLink>
+          <PublicLink href="/get-started" navigate={navigate} className="public-button public-button-small">{t("Get started")} <ArrowIcon /></PublicLink>
         </div>
       </div>
     </header>
   );
 }
 
-function SiteFooter({ navigate }) {
+function SiteFooter({ navigate, language }) {
+  const t = (text) => translate(language, text);
   return (
     <footer className="public-footer">
       <div className="public-footer-main">
         <div className="public-footer-brand">
           <Brand navigate={navigate} light />
-          <p>Banking with a little more clarity.</p>
+          <p>{t("Banking with a little more clarity.")}</p>
         </div>
         {navGroups.map((group) => (
           <div className="public-footer-column" key={group.label}>
-            <h3>{group.label}</h3>
+            <h3>{t(group.label)}</h3>
             {group.links.map((link) => (
               <PublicLink key={link.label} href={link.href} navigate={navigate}>
-                {link.label}
+                {getLinkLabel(link, language)}
               </PublicLink>
             ))}
           </div>
@@ -304,7 +313,7 @@ function SiteFooter({ navigate }) {
       </div>
       <div className="public-footer-bottom">
         <span>© {new Date().getFullYear()} MetroTrust Capital</span>
-        <span>For account-specific assistance, contact <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>.</span>
+        <span>{t("For account-specific assistance, contact")} <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>.</span>
       </div>
     </footer>
   );
@@ -333,7 +342,8 @@ const testimonials = [
   },
 ];
 
-function HomePage({ navigate }) {
+function HomePage({ navigate, language }) {
+  const t = (text) => translate(language, text);
   const [homepageImageIndex, setHomepageImageIndex] = useState(0);
   const [testimonialIndex, setTestimonialIndex] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
@@ -389,23 +399,23 @@ function HomePage({ navigate }) {
     <>
       <section className="public-hero">
         <div className="public-hero-copy">
-          <div className="public-eyebrow"><span className="public-eyebrow-dot" /> A better way to bank</div>
-          <h1>Welcome to MetroTrust Capital<span>.</span></h1>
-          <p className="public-hero-tagline">Where banking is simplified.</p>
+          <div className="public-eyebrow"><span className="public-eyebrow-dot" /> {t("A better way to bank")}</div>
+          <h1>{t("Welcome to MetroTrust Capital")}<span>.</span></h1>
+          <p className="public-hero-tagline">{t("Where banking is simplified.")}</p>
           <p className="public-hero-description">
-            Banking should move at your pace. Explore secure account access, convenient transfers, and digital tools designed to make money management feel more straightforward.
+            {t("Banking should move at your pace. Explore secure account access, convenient transfers, and digital tools designed to make money management feel more straightforward.")}
           </p>
           <div className="public-hero-actions">
-            <PublicLink href="/login" navigate={navigate} className="public-button">Log in to your account <ArrowIcon /></PublicLink>
-            <PublicLink href="/personal" navigate={navigate} className="public-text-link">Explore personal banking <span aria-hidden="true">→</span></PublicLink>
+            <PublicLink href="/login" navigate={navigate} className="public-button">{t("Log in to your account")} <ArrowIcon /></PublicLink>
+            <PublicLink href="/personal" navigate={navigate} className="public-text-link">{t("Explore personal banking")} <span aria-hidden="true">→</span></PublicLink>
           </div>
-          <div className="public-hero-note"><span className="public-lock-icon" aria-hidden="true">⌑</span> Your account remains behind secure sign-in.</div>
+          <div className="public-hero-note"><span className="public-lock-icon" aria-hidden="true">⌑</span> {t("Your account remains behind secure sign-in.")}</div>
         </div>
         <div
           className="public-hero-art"
           role="region"
-          aria-label="MetroTrust Capital highlights"
-          aria-roledescription="carousel"
+          aria-label={t("MetroTrust Capital highlights")}
+          aria-roledescription={t("carousel")}
           onTouchStart={handleHomepageTouchStart}
           onTouchEnd={handleHomepageTouchEnd}
           onTouchCancel={() => {
@@ -417,7 +427,7 @@ function HomePage({ navigate }) {
               key={image.src}
               className={`public-hero-slide${homepageImageIndex === index ? " public-hero-slide-active" : ""}`}
               src={image.src}
-              alt={image.alt}
+              alt={t(image.alt)}
               aria-hidden={homepageImageIndex !== index}
               onError={(event) => {
                 event.currentTarget.onerror = null;
@@ -428,52 +438,52 @@ function HomePage({ navigate }) {
           <div className="public-art-overlay" />
           <div className="public-art-caption">
             <span>METROTRUST CAPITAL</span>
-            <strong>Confidence in every step.</strong>
+            <strong>{t("Confidence in every step.")}</strong>
           </div>
           <div className="public-art-card">
             <span className="public-art-card-icon">✳</span>
-            <span><b>Bank on your terms</b><small>Explore tools built for everyday life</small></span>
+            <span><b>{t("Bank on your terms")}</b><small>{t("Explore tools built for everyday life")}</small></span>
             <span className="public-art-card-arrow">↗</span>
           </div>
         </div>
-        <div className="public-hero-scroll"><span /> Scroll to explore</div>
+        <div className="public-hero-scroll"><span /> {t("Scroll to explore")}</div>
       </section>
 
-      <section className="public-trust-strip" aria-label="MetroTrust services">
-        <div><span>01</span><strong>Personal banking</strong><small>Everyday account access</small></div>
-        <div><span>02</span><strong>Digital cards</strong><small>Convenient online payments</small></div>
-        <div><span>03</span><strong>Money transfers</strong><small>Options for moving money</small></div>
-        <div><span>04</span><strong>Client support</strong><small>Help when you need it</small></div>
+      <section className="public-trust-strip" aria-label={t("MetroTrust services")}>
+        <div><span>01</span><strong>{t("Personal banking")}</strong><small>{t("Everyday account access")}</small></div>
+        <div><span>02</span><strong>{t("Digital cards")}</strong><small>{t("Convenient online payments")}</small></div>
+        <div><span>03</span><strong>{t("Money transfers")}</strong><small>{t("Options for moving money")}</small></div>
+        <div><span>04</span><strong>{t("Client support")}</strong><small>{t("Help when you need it")}</small></div>
       </section>
 
       <section className="public-section public-ways">
         <div className="public-section-heading">
-          <div><div className="public-eyebrow">Explore MetroTrust</div><h2>Everyday banking,<br />thoughtfully connected.</h2></div>
-          <p>Find the service you need, understand how it works, and sign in when you’re ready to take the next step.</p>
+          <div><div className="public-eyebrow">{t("Explore MetroTrust")}</div><h2>{t("Everyday banking,")}<br />{t("thoughtfully connected.")}</h2></div>
+          <p>{t("Find the service you need, understand how it works, and sign in when you’re ready to take the next step.")}</p>
         </div>
         <div className="public-feature-grid">
           <PublicLink href="/personal/virtual-cards" navigate={navigate} className="public-feature-card public-feature-card-large">
             <span className="public-feature-icon public-icon-card">▰</span>
-            <div><span className="public-feature-kicker">PERSONAL</span><h3>Digital cards for daily life.</h3><p>Discover virtual card options and ways to use them for supported online payments.</p><span className="public-feature-cta">Explore virtual cards <ArrowIcon /></span></div>
+            <div><span className="public-feature-kicker">{t("PERSONAL")}</span><h3>{t("Digital cards for daily life.")}</h3><p>{t("Discover virtual card options and ways to use them for supported online payments.")}</p><span className="public-feature-cta">{t("Explore virtual cards")} <ArrowIcon /></span></div>
             <div className="public-card-illustration"><div className="public-card-chip" /><span>METROTRUST</span><i>••••  2846</i></div>
           </PublicLink>
           <PublicLink href="/business/internal-transfer" navigate={navigate} className="public-feature-card">
-            <span className="public-feature-icon public-icon-transfer">↗</span><span className="public-feature-kicker">TRANSFERS</span>
-            <h3>Move money with clarity.</h3><p>Learn about internal and external transfer options in one place.</p><span className="public-feature-cta">Explore transfers <ArrowIcon /></span>
+            <span className="public-feature-icon public-icon-transfer">↗</span><span className="public-feature-kicker">{t("TRANSFERS")}</span>
+            <h3>{t("Move money with clarity.")}</h3><p>{t("Learn about internal and external transfer options in one place.")}</p><span className="public-feature-cta">{t("Explore transfers")} <ArrowIcon /></span>
             <div className="public-transfer-orbit" aria-hidden="true"><span>MT</span><i>↗</i><b>MT</b></div>
           </PublicLink>
           <PublicLink href="/learn/help-center" navigate={navigate} className="public-feature-card public-feature-support">
-            <span className="public-feature-icon public-icon-support">✳</span><span className="public-feature-kicker">HERE TO HELP</span>
-            <h3>Real support, easy to reach.</h3><p>Get guidance for account access, cards, and transfers from our support team.</p><span className="public-feature-cta">Visit the help center <ArrowIcon /></span>
+            <span className="public-feature-icon public-icon-support">✳</span><span className="public-feature-kicker">{t("HERE TO HELP")}</span>
+            <h3>{t("Real support, easy to reach.")}</h3><p>{t("Get guidance for account access, cards, and transfers from our support team.")}</p><span className="public-feature-cta">{t("Visit the help center")} <ArrowIcon /></span>
           </PublicLink>
         </div>
       </section>
 
       <section className="public-quote-section">
-        <div className="public-quote-top"><span className="public-eyebrow">A simpler experience</span><div className="public-quote-controls">
+        <div className="public-quote-top"><span className="public-eyebrow">{t("A simpler experience")}</span><div className="public-quote-controls">
           <button
             type="button"
-            aria-label={isPaused ? "Play client perspectives" : "Pause client perspectives"}
+            aria-label={t(isPaused ? "Play client perspectives" : "Pause client perspectives")}
             aria-pressed={isPaused}
             onClick={() => setIsPaused((paused) => !paused)}
           >
@@ -483,32 +493,33 @@ function HomePage({ navigate }) {
         <div className="public-quote-body" key={testimonialIndex} aria-live="off">
           <div className="public-quote-photo">
             {failedTestimonialImage === activeTestimonial.image ? (
-              <div className="public-quote-photo-fallback" aria-label="Client photo unavailable">MT</div>
+              <div className="public-quote-photo-fallback" aria-label={t("Client photo unavailable")}>MT</div>
             ) : (
               <img
                 src={activeTestimonial.image}
-                alt={`Illustrative ${activeTestimonial.role}`}
+                alt={t("Illustrative {role}").replace("{role}", t(activeTestimonial.role))}
                 onError={() => setFailedTestimonialImage(activeTestimonial.image)}
               />
             )}
           </div>
           <div className="public-quote-content">
             <div className="public-quote-mark">“</div>
-            <blockquote>{activeTestimonial.quote}</blockquote>
-            <div className="public-quote-attribution"><span><b>{activeTestimonial.role}</b><small>Illustrative client perspective</small></span></div>
+            <blockquote>{t(activeTestimonial.quote)}</blockquote>
+            <div className="public-quote-attribution"><span><b>{t(activeTestimonial.role)}</b><small>{t("Illustrative client perspective")}</small></span></div>
           </div>
         </div>
       </section>
 
       <section className="public-bottom-cta">
-        <div><span className="public-eyebrow">Your next step</span><h2>Banking, on a more human scale.</h2><p>Sign in to explore your account, or find out more about MetroTrust services.</p></div>
-        <PublicLink href="/login" navigate={navigate} className="public-button public-button-light">Go to secure sign in <ArrowIcon /></PublicLink>
+        <div><span className="public-eyebrow">{t("Your next step")}</span><h2>{t("Banking, on a more human scale.")}</h2><p>{t("Sign in to explore your account, or find out more about MetroTrust services.")}</p></div>
+        <PublicLink href="/login" navigate={navigate} className="public-button public-button-light">{t("Go to secure sign in")} <ArrowIcon /></PublicLink>
       </section>
     </>
   );
 }
 
-function LinkCards({ links, navigate }) {
+function LinkCards({ links, navigate, language }) {
+  const t = (text) => translate(language, text);
   return (
     <div className="public-link-card-grid">
       {links.map((link, index) => (
@@ -519,78 +530,82 @@ function LinkCards({ links, navigate }) {
           className="public-link-card"
         >
           <span className="public-link-card-number">0{index + 1}</span>
-          <div><h3>{link.label}</h3><p>{link.detail}</p></div><ArrowIcon />
+          <div><h3>{getLinkLabel(link, language)}</h3><p>{t(link.detail)}</p></div><ArrowIcon />
         </PublicLink>
       ))}
     </div>
   );
 }
 
-function CategoryPage({ page, navigate }) {
+function CategoryPage({ page, navigate, language }) {
+  const t = (text) => translate(language, text);
   return (
     <main className="public-subpage">
       <div className="public-subpage-heading">
-        <div className="public-eyebrow">{page.eyebrow}</div>
-        <h1>{page.title}</h1>
-        <p>{page.intro}</p>
+        <div className="public-eyebrow">{t(page.eyebrow)}</div>
+        <h1>{t(page.title)}</h1>
+        <p>{t(page.intro)}</p>
       </div>
-      <LinkCards links={page.links} navigate={navigate} />
+      <LinkCards links={page.links} navigate={navigate} language={language} />
       <div className="public-subpage-help">
-        <span>Need help deciding?</span><PublicLink href="/learn/help-center" navigate={navigate}>Visit the help center <ArrowIcon /></PublicLink>
+        <span>{t("Need help deciding?")}</span><PublicLink href="/learn/help-center" navigate={navigate}>{t("Visit the help center")} <ArrowIcon /></PublicLink>
       </div>
     </main>
   );
 }
 
-function InfoPage({ page, navigate }) {
+function InfoPage({ page, navigate, language }) {
+  const t = (text) => translate(language, text);
   const imageClass = `public-info-art public-info-art-${page.image}`;
   return (
     <main className="public-subpage public-info-page">
       <div className="public-info-copy">
-        <div className="public-eyebrow">{page.category} · {page.eyebrow}</div>
-        <h1>{page.title}</h1>
-        <p className="public-info-description">{page.description}</p>
-        <ul className="public-info-bullets">{page.bullets.map((item) => <li key={item}><span aria-hidden="true">✓</span>{item}</li>)}</ul>
-        <PublicLink href={page.href} navigate={navigate} className="public-button">{page.action} <ArrowIcon /></PublicLink>
+        <div className="public-eyebrow">{t(page.category)} · {t(page.eyebrow)}</div>
+        <h1>{t(page.title)}</h1>
+        <p className="public-info-description">{t(page.description)}</p>
+        <ul className="public-info-bullets">{page.bullets.map((item) => <li key={item}><span aria-hidden="true">✓</span>{t(item)}</li>)}</ul>
+        <PublicLink href={page.href} navigate={navigate} className="public-button">{t(page.action)} <ArrowIcon /></PublicLink>
       </div>
       <div className={imageClass} aria-hidden="true">
-        {page.image === "card" && <div className="public-info-card"><span>METROTRUST CAPITAL</span><i /><b>•••• &nbsp; •••• &nbsp; •••• &nbsp; 2846</b><small>VIRTUAL</small></div>}
-        {page.image === "transfer" && <div className="public-flow"><span>YOUR ACCOUNT</span><i>↗</i><b>RECIPIENT</b></div>}
+        {page.image === "card" && <div className="public-info-card"><span>METROTRUST CAPITAL</span><i /><b>•••• &nbsp; •••• &nbsp; •••• &nbsp; 2846</b><small>{t("VIRTUAL")}</small></div>}
+        {page.image === "transfer" && <div className="public-flow"><span>{t("YOUR ACCOUNT")}</span><i>↗</i><b>{t("RECIPIENT")}</b></div>}
         {page.image === "building" && <img src={buildingImage} alt="" />}
       </div>
     </main>
   );
 }
 
-function HelpPage({ navigate }) {
+function HelpPage({ navigate, language }) {
+  const t = (text) => translate(language, text);
   return (
     <main className="public-subpage public-help-page">
       <div className="public-subpage-heading">
-        <div className="public-eyebrow">Learn · MetroTrust client care</div>
-        <h1>Here when you need a hand.</h1>
-        <p>Our support team can help with account access, profile questions, cards, and transfer guidance. Send us an email and include a brief description of how we can help. Please do not email your password, PIN, or full card details.</p>
+        <div className="public-eyebrow">{t("Learn · MetroTrust client care")}</div>
+        <h1>{t("Here when you need a hand.")}</h1>
+        <p>{t("Our support team can help with account access, profile questions, cards, and transfer guidance. Send us an email and include a brief description of how we can help. Please do not email your password, PIN, or full card details.")}</p>
       </div>
       <div className="public-help-card">
-        <span className="public-help-icon">✉</span><div><h2>Contact support by email</h2><p>We’ll help direct your question to the right place.</p><a href={supportLink}>Email {SUPPORT_EMAIL} <ArrowIcon /></a></div>
+        <span className="public-help-icon">✉</span><div><h2>{t("Contact support by email")}</h2><p>{t("We’ll help direct your question to the right place.")}</p><a href={supportLink}>{t("Email support at")} {SUPPORT_EMAIL} <ArrowIcon /></a></div>
       </div>
-      <div className="public-help-actions"><PublicLink href="/login" navigate={navigate}>Sign in to manage your account <ArrowIcon /></PublicLink><PublicLink href="/learn/language" navigate={navigate}>Change language <ArrowIcon /></PublicLink></div>
+      <div className="public-help-actions"><PublicLink href="/login" navigate={navigate}>{t("Sign in to manage your account")} <ArrowIcon /></PublicLink><PublicLink href="/learn/language" navigate={navigate}>{t("Change language")} <ArrowIcon /></PublicLink></div>
     </main>
   );
 }
 
-function LanguagePage({ appLanguage, setAppLanguage }) {
+function LanguagePage({ appLanguage, setAppLanguage, language }) {
+  const t = (text) => translate(language, text);
   const languages = [
-    { code: "en", name: "English", native: "English" },
-    { code: "es", name: "Spanish", native: "Español" },
-    { code: "fr", name: "French", native: "Français" },
+    { code: "en", name: t("English"), native: "English" },
+    { code: "es", name: t("Spanish"), native: "Español" },
+    { code: "fr", name: t("French"), native: "Français" },
   ];
   return (
     <main className="public-subpage public-language-page">
-      <div className="public-subpage-heading"><div className="public-eyebrow">Learn · Language preferences</div><h1>Choose your language.</h1><p>Your preference is saved on this device and shared with the language setting inside your account.</p></div>
+      <div className="public-subpage-heading"><div className="public-eyebrow">{t("Learn · Language preferences")}</div><h1>{t("Choose your language.")}</h1><p>{t("Your preference is saved on this device and shared with the language setting inside your account.")}</p></div>
       <div className="public-language-options">
         {languages.map((language) => (
           <button type="button" key={language.code} aria-pressed={appLanguage === language.code} onClick={() => setAppLanguage(language.code)}>
-            <span><b>{language.name}</b><small>{language.native}</small></span><i>{appLanguage === language.code ? "Selected ✓" : "Choose"}</i>
+            <span><b>{language.name}</b><small>{language.native}</small></span><i>{appLanguage === language.code ? t("Selected ✓") : t("Choose")}</i>
           </button>
         ))}
       </div>
@@ -598,24 +613,26 @@ function LanguagePage({ appLanguage, setAppLanguage }) {
   );
 }
 
-function LocationPage() {
+function LocationPage({ language }) {
+  const t = (text) => translate(language, text);
   return (
     <main className="public-subpage public-location-page">
-      <div className="public-subpage-heading"><div className="public-eyebrow">Company · Our outlook</div><h1>Connected to a wider world.</h1><p>This illustrative map gives a broad, non-specific view of our headquarters and wider outlook. Its markers are intentionally approximate and do not identify a street address.</p></div>
-      <div className="public-map" role="img" aria-label="Illustrative map with broad regional markers, not specific office locations">
+      <div className="public-subpage-heading"><div className="public-eyebrow">{t("Company · Our outlook")}</div><h1>{t("Connected to a wider world.")}</h1><p>{t("This illustrative map gives a broad, non-specific view of our headquarters and wider outlook. Its markers are intentionally approximate and do not identify a street address.")}</p></div>
+      <div className="public-map" role="img" aria-label={t("Illustrative map with broad regional markers, not specific office locations")}>
         <div className="public-map-grid" />
         <svg viewBox="0 0 900 390" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
           <path className="public-map-land" d="M89 102 130 74l31 10 16 24 31 7 12 22-18 17-28-3-13 18-31-7-8 22-30-10-13-34-22-9 5-18zm83 90 23 5 17 20-10 33-14 15-8-27-17-20zm143-141 28-14 29 10 31-4 23 20-11 19-30 6-14 29-19 2-17-25-24-9-17-21zm21 101 27-9 25 12 11 25-16 34-28 15-17-24-21-19zm91-120 44-17 58 8 40-6 28 20 57 8 44 31 53 6 36 27-11 21-48 5-18 24-37-4-30 19-28-3-27 21-35-9-16-29-26-8-10-25-38-1-26-26-24-7-13-27-37-7zm107 174 23-10 28 8 28 24-5 27-24 13-27-18-22-5z" />
           <path className="public-map-route" d="M196 151 Q350 34 497 167 T733 120" />
           <circle className="public-map-dot" cx="196" cy="151" r="7" /><circle className="public-map-dot" cx="497" cy="167" r="7" /><circle className="public-map-dot" cx="733" cy="120" r="7" />
         </svg>
-        <div className="public-map-label">A global perspective <span>Illustrative only</span></div>
+        <div className="public-map-label">{t("A global perspective")} <span>{t("Illustrative only")}</span></div>
       </div>
     </main>
   );
 }
 
 export default function PublicSite({ path, navigate, appLanguage, setAppLanguage }) {
+  const language = ["en", "es", "fr"].includes(appLanguage) ? appLanguage : "en";
   const [isDarkTheme, setIsDarkTheme] = useState(() => localStorage.getItem("theme") === "dark");
   const toggleTheme = () => {
     const nextIsDarkTheme = !isDarkTheme;
@@ -625,26 +642,26 @@ export default function PublicSite({ path, navigate, appLanguage, setAppLanguage
 
   let page;
   if (path === "/") {
-    page = <HomePage navigate={navigate} />;
+    page = <HomePage navigate={navigate} language={language} />;
   } else if (pages[path]) {
-    page = <CategoryPage page={pages[path]} navigate={navigate} />;
+    page = <CategoryPage page={pages[path]} navigate={navigate} language={language} />;
   } else if (infoPages[path]) {
-    page = <InfoPage page={infoPages[path]} navigate={navigate} />;
+    page = <InfoPage page={infoPages[path]} navigate={navigate} language={language} />;
   } else if (path === "/learn/help-center") {
-    page = <HelpPage navigate={navigate} />;
+    page = <HelpPage navigate={navigate} language={language} />;
   } else if (path === "/learn/language") {
-    page = <LanguagePage appLanguage={appLanguage} setAppLanguage={setAppLanguage} />;
+    page = <LanguagePage appLanguage={appLanguage} setAppLanguage={setAppLanguage} language={language} />;
   } else if (path === "/company/location") {
-    page = <LocationPage />;
+    page = <LocationPage language={language} />;
   } else {
-    page = <HomePage navigate={navigate} />;
+    page = <HomePage navigate={navigate} language={language} />;
   }
 
   return (
     <div className={`public-site${isDarkTheme ? " public-site-dark" : ""}`}>
-      <SiteHeader navigate={navigate} isDarkTheme={isDarkTheme} toggleTheme={toggleTheme} />
+      <SiteHeader navigate={navigate} isDarkTheme={isDarkTheme} toggleTheme={toggleTheme} language={language} />
       {page}
-      <SiteFooter navigate={navigate} />
+      <SiteFooter navigate={navigate} language={language} />
     </div>
   );
 }
