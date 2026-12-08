@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" version="1.2" baseProfile="tiny-ps" width="128" height="128" viewBox="0 0 128 128">
+  <title>MetroTrust Capital</title>
+  <rect width="128" height="128" rx="28" fill="#10243a" />
+  <path
+    d="M15 51 63 18l48 33M24 60h78M30 99V63l18 24 15-27 15 27 18-24v36M24 108h78"
+    fill="none"
+    stroke="#d9e8f7"
+    stroke-width="6"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+</svg>
