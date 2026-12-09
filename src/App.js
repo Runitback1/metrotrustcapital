@@ -52,6 +52,7 @@ export default function App() {
   const [password, setPassword] = useState("");
   const [isRecoveryMode, setIsRecoveryMode] = useState(false);
   const [isPinRecoveryMode, setIsPinRecoveryMode] = useState(false);
+  const recoveryFlowRef = useRef(false);
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [newPinValue, setNewPinValue] = useState("");
@@ -308,6 +309,7 @@ export default function App() {
   useEffect(() => {
     const { data: { subscription } } = supabase.auth.onAuthStateChange((event) => {
       if (event === "PASSWORD_RECOVERY") {
+        recoveryFlowRef.current = true;
         const recoveryMode = getRecoveryModeFromUrl();
         if (recoveryMode === "pin-reset") {
           setIsPinRecoveryMode(true);
@@ -319,8 +321,28 @@ export default function App() {
       }
 
       if (event === "SIGNED_OUT") {
+        recoveryFlowRef.current = false;
         setIsRecoveryMode(false);
         setIsPinRecoveryMode(false);
+      }
+
+      if (
+        event === "SIGNED_IN" &&
+        !recoveryFlowRef.current &&
+        !hasRecoveryTypeInUrl()
+      ) {
+        setTimeout(() => {
+          supabase.functions
+            .invoke("send-account-welcome-email")
+            .then(({ error }) => {
+              if (error) {
+                console.error("Welcome email could not be sent:", error);
+              }
+            })
+            .catch((error) => {
+              console.error("Welcome email could not be sent:", error);
+            });
+        }, 0);
       }
     });
     return () => subscription.unsubscribe();
@@ -332,9 +354,11 @@ export default function App() {
         setAuthInitError("");
         const recoveryMode = getRecoveryModeFromUrl();
         if (recoveryMode === "pin-reset") {
+          recoveryFlowRef.current = true;
           setIsPinRecoveryMode(true);
           setIsRecoveryMode(false);
         } else if (hasRecoveryTypeInUrl()) {
+          recoveryFlowRef.current = true;
           setIsRecoveryMode(true);
           setIsPinRecoveryMode(false);
         }

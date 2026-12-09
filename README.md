@@ -82,3 +82,8 @@ Reapply the updated SQL scripts in this order: first
 [`sql/transfer_internally.sql`](./sql/transfer_internally.sql). This prevents
 authenticated users from editing protected account fields or inserting
 transaction records directly while keeping internal transfers atomic.
+
+### Welcome emails
+
+See [`WELCOME_EMAIL_SETUP.md`](./WELCOME_EMAIL_SETUP.md) for the Zoho Mail
+welcome-email setup, database change, and deployment order.

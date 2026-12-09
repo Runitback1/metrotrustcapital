@@ -1,4 +1,11 @@
 project_id = "sssiuusragfwlpqpafjt"
 
+[auth.email.template.recovery]
+subject = "Set up or reset your MetroTrust Capital password"
+content_path = "./supabase/templates/password-recovery.html"
+
 [functions.admin-update-email]
+verify_jwt = true
+
+[functions.send-account-welcome-email]
 verify_jwt = true

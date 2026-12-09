@@ -483,7 +483,16 @@ export default function Admin({ isMobile }) {
         throw new Error("Account approval update did not return a row");
       }
 
-      await supabase.auth.resetPasswordForEmail(normalizeEmail(requestAccount.email), {
+      const { error: welcomeQueueError } = await supabase
+        .from("accounts")
+        .update({
+          welcome_email_status: "awaiting_first_login",
+          welcome_email_attempted_at: null,
+          welcome_email_sent_at: null,
+        })
+        .eq("id", requestAccount.id);
+
+      const { error: passwordSetupError } = await supabase.auth.resetPasswordForEmail(normalizeEmail(requestAccount.email), {
         redirectTo: PASSWORD_RESET_REDIRECT_URL,
       });
 
@@ -491,7 +500,17 @@ export default function Admin({ isMobile }) {
         item.id === requestAccount.id ? updatedRows[0] : item
       )));
       setAccounts((current) => [updatedRows[0], ...current]);
-      alert("Account request approved. A password setup/reset email has been sent to the requester.");
+
+      if (passwordSetupError) {
+        alert(`Account approved, but the password setup email could not be sent: ${passwordSetupError.message}`);
+        return;
+      }
+      if (welcomeQueueError) {
+        alert(`Account approved and password setup email sent, but the welcome email could not be queued. Apply the welcome email database setup before deploying the updated app. Details: ${welcomeQueueError.message}`);
+        return;
+      }
+
+      alert("Account request approved. The password setup email has been sent; the welcome email will follow after the customer sets a password and signs in.");
     } catch (error) {
       alert("Error approving request: " + error.message);
     } finally {
