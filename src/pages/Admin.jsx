@@ -542,7 +542,7 @@ export default function Admin({ isMobile }) {
   const handleDeleteAccount = async (account) => {
     const accountLabel = account.full_name || account.email || "this account";
     const confirmed = window.confirm(
-      `Permanently delete ${accountLabel} (${account.email || "no email"})?\n\nThis removes the login, account profile, internal transactions, and external transfer history associated with this account. This cannot be undone.`
+      `Permanently delete ${accountLabel} (${account.email || "no email"})?\n\nThis removes the login, all account profiles using this email, and their internal transaction and external transfer history. This cannot be undone.`
     );
     if (!confirmed) return;
 
@@ -557,26 +557,44 @@ export default function Admin({ isMobile }) {
         throw new Error(data?.error || "The account deletion could not be confirmed");
       }
 
-      const deletedAccountNumber = String(account.account_number || "");
-      setAccounts((current) => current.filter((item) => item.id !== account.id));
-      setApprovalRequests((current) => current.filter((item) => item.id !== account.id));
+      const deletedAccountIds = new Set(
+        (Array.isArray(data.accountIds) ? data.accountIds : []).map(String)
+      );
+      deletedAccountIds.add(String(account.id));
+      const deletedAccountNumbers = new Set(
+        (Array.isArray(data.accountNumbers) ? data.accountNumbers : [])
+          .map((accountNumber) => String(accountNumber || "").trim())
+          .filter(Boolean)
+      );
+      if (account.account_number) {
+        deletedAccountNumbers.add(String(account.account_number).trim());
+      }
+
+      setAccounts((current) =>
+        current.filter((item) => !deletedAccountIds.has(String(item.id)))
+      );
+      setApprovalRequests((current) =>
+        current.filter((item) => !deletedAccountIds.has(String(item.id)))
+      );
       setAllTransactions((current) => current.filter(
         (transaction) =>
-          String(transaction.sender_account || "") !== deletedAccountNumber &&
-          String(transaction.receiver_account || "") !== deletedAccountNumber
+          !deletedAccountNumbers.has(String(transaction.sender_account || "")) &&
+          !deletedAccountNumbers.has(String(transaction.receiver_account || ""))
       ));
       setExternalTransfers((current) =>
-        current.filter((transfer) => String(transfer.sender_account || "") !== deletedAccountNumber)
+        current.filter(
+          (transfer) => !deletedAccountNumbers.has(String(transfer.sender_account || ""))
+        )
       );
-      if (editingAccount === account.id) {
+      if (editingAccount && deletedAccountIds.has(String(editingAccount))) {
         setEditingAccount(null);
         setEditPassword("");
       }
-      if (copyHistoryTarget?.id === account.id) {
+      if (copyHistoryTarget && deletedAccountIds.has(String(copyHistoryTarget.id))) {
         setCopyHistoryTarget(null);
         setCopyHistorySource("");
       }
-      alert("The account, login, and associated history were permanently deleted.");
+      alert("All profiles for that email, associated logins, and history were permanently deleted.");
     } catch (error) {
       alert("Error deleting account: " + error.message);
     } finally {

@@ -70,16 +70,48 @@ Deno.serve(async (request) => {
     return json({ error: "The administrator account cannot be deleted here" }, 403);
   }
 
-  if (account.user_id) {
-    const { error: authError } = await adminClient.auth.admin.deleteUser(account.user_id);
+  let relatedAccounts = [account];
+  if (account.email) {
+    const { data, error } = await adminClient
+      .from("accounts")
+      .select("id, user_id, email, account_number")
+      .eq("email", account.email);
+    if (error) {
+      console.error("Could not load duplicate account profiles:", error.message);
+      return json({ error: "Could not load all profiles associated with the account" }, 500);
+    }
+    relatedAccounts = data || [];
+  }
+
+  const accountsById = new Map(relatedAccounts.map((relatedAccount) => [
+    String(relatedAccount.id),
+    relatedAccount,
+  ]));
+  accountsById.set(String(account.id), account);
+  const profilesToDelete = [...accountsById.values()];
+  const accountIds = profilesToDelete.map((relatedAccount) => String(relatedAccount.id));
+  const accountNumbers = [...new Set(
+    profilesToDelete
+      .map((relatedAccount) => String(relatedAccount.account_number || "").trim())
+      .filter(Boolean)
+  )];
+  const userIds = [...new Set(
+    profilesToDelete
+      .map((relatedAccount) => String(relatedAccount.user_id || "").trim())
+      .filter(Boolean)
+  )];
+
+  for (const userId of userIds) {
+    const { error: authError } = await adminClient.auth.admin.deleteUser(userId);
     if (authError && authError.code !== "user_not_found") {
       console.error("Could not delete account login:", authError.message);
-      return json({ error: "Could not delete the login; no account data was removed" }, 502);
+      return json({
+        error: "Could not delete every login; some logins may already be removed. Retry the deletion.",
+      }, 502);
     }
   }
 
-  const accountNumber = String(account.account_number || "").trim();
-  if (accountNumber) {
+  for (const accountNumber of accountNumbers) {
     const { error: senderHistoryError } = await adminClient
       .from("transactions")
       .delete()
@@ -111,11 +143,11 @@ Deno.serve(async (request) => {
   const { error: deleteAccountError } = await adminClient
     .from("accounts")
     .delete()
-    .eq("id", accountId);
+    .in("id", accountIds);
   if (deleteAccountError) {
     console.error("Could not delete account profile:", deleteAccountError.message);
     return json({ error: "The login and some history were deleted, but the account profile could not be removed. Retry the deletion." }, 500);
   }
 
-  return json({ deleted: true });
+  return json({ deleted: true, accountIds, accountNumbers });
 });

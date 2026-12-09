@@ -21,6 +21,7 @@ const mockAccount = {
 };
 
 let mockApprovalRequest = null;
+let mockAccounts = [mockAccount];
 
 jest.mock("@supabase/supabase-js", () => ({
   createClient: () => ({ auth: { signUp: jest.fn() } }),
@@ -48,13 +49,13 @@ const createQuery = (table) => {
       return query;
     }),
     eq: jest.fn(() => query),
-    range: jest.fn(() => Promise.resolve({ data: [mockAccount], error: null })),
+    range: jest.fn(() => Promise.resolve({ data: mockAccounts, error: null })),
     then: (resolve, reject) => {
       const data = table === "external_transfers"
         ? []
         : limit === 500
           ? (mockApprovalRequest ? [mockApprovalRequest] : [])
-          : [mockAccount];
+          : mockAccounts;
       return Promise.resolve({ data, error: null }).then(resolve, reject);
     },
   };
@@ -70,6 +71,7 @@ const renderAdmin = () =>
 
 beforeEach(() => {
   mockApprovalRequest = null;
+  mockAccounts = [mockAccount];
   mockAccount.account_origin = "admin_created";
   mockAccount.welcome_email_status = "not_applicable";
   supabase.from.mockImplementation((table) => createQuery(table));
@@ -95,8 +97,35 @@ test("permanently deletes the account through the admin function and removes it 
     expect(screen.queryByText("Test Customer")).not.toBeInTheDocument();
   });
   expect(window.confirm).toHaveBeenCalledWith(
-    expect.stringContaining("internal transactions, and external transfer history")
+    expect.stringContaining("all account profiles using this email")
   );
+});
+
+test("removes every profile returned by account deletion", async () => {
+  const duplicateAccount = {
+    ...mockAccount,
+    id: "duplicate-account-id",
+    user_id: "duplicate-user-id",
+    full_name: "Duplicate Customer",
+    account_number: "987654321",
+  };
+  mockAccounts = [mockAccount, duplicateAccount];
+  supabase.functions.invoke.mockResolvedValue({
+    data: {
+      deleted: true,
+      accountIds: mockAccounts.map((account) => account.id),
+      accountNumbers: mockAccounts.map((account) => account.account_number),
+    },
+    error: null,
+  });
+  renderAdmin();
+
+  fireEvent.click((await screen.findAllByRole("button", { name: "Delete Account & History" }))[0]);
+
+  await waitFor(() => {
+    expect(screen.queryByText("Test Customer")).not.toBeInTheDocument();
+    expect(screen.queryByText("Duplicate Customer")).not.toBeInTheDocument();
+  });
 });
 
 test("does not delete an account when the administrator cancels confirmation", async () => {

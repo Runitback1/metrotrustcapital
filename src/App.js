@@ -5,6 +5,7 @@ import DashboardLayout from "./components/layout/DashboardLayout";
 import Sidebar from "./components/layout/Sidebar";
 import Header from "./components/layout/Header";
 import { getNextLoginImageIndex } from "./utils/loginCarousel";
+import { getAccountRequestConflictMessage } from "./utils/accountRequest";
 import PublicSite from "./pages/PublicSite";
 import buildingImage from "./assets/images/dashboard-building.jpg";
 
@@ -605,22 +606,16 @@ useEffect(() => {
     const { data: existingAccounts, error: existingError } = await supabase
       .from("accounts")
       .select("id, status")
-      .eq("email", normalizedEmail)
-      .limit(1);
+      .eq("email", normalizedEmail);
 
     if (existingError) {
       alert(existingError.message);
       return;
     }
 
-    if (existingAccounts && existingAccounts.length > 0) {
-      const currentStatus = String(existingAccounts[0].status || "").toLowerCase();
-      if (currentStatus.includes("pending")) {
-        alert("Your account request is already pending admin approval.");
-        return;
-      }
-
-      alert("An account already exists for this email.");
+    const accountConflictMessage = getAccountRequestConflictMessage(existingAccounts);
+    if (accountConflictMessage) {
+      alert(accountConflictMessage);
       return;
     }
 
