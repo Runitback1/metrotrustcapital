@@ -969,7 +969,7 @@ const updatePassword = async () => {
     return alert("Passwords do not match");
   }
 
-  const { error } = await supabase.auth.updateUser({
+  const { data, error } = await supabase.auth.updateUser({
     password: newPassword,
   });
 
@@ -978,15 +978,33 @@ const updatePassword = async () => {
     return;
   }
 
-  alert("Password updated successfully");
+  const accountEmail = data?.user?.email || email;
+  const { error: signOutError } = await supabase.auth.signOut({
+    scope: "local",
+  });
+  if (signOutError) {
+    setNewPassword("");
+    setConfirmPassword("");
+    alert(
+      `Password updated, but automatic sign-out failed: ${signOutError.message}. Please sign out before logging in again.`
+    );
+    return;
+  }
 
+  recoveryFlowRef.current = false;
+  setUser(null);
+  setEmail(accountEmail);
+  setPassword("");
+  setNewPassword("");
+  setConfirmPassword("");
   setIsRecoveryMode(false);
   setIsPinRecoveryMode(false);
+  setActiveTab("dashboard");
+  localStorage.removeItem("mt_active_tab");
+  localStorage.removeItem(ACTIVITY_STORAGE_KEY);
 
-  window.location.hash = "";
-  window.history.replaceState({}, document.title, window.location.pathname);
-
-  window.location.reload();
+  navigate("/login");
+  alert("Password updated. Please sign in with your email and new password.");
 };
   const sendExternal = async () => {
     if (String(accountStatus || "").toLowerCase() === "frozen") {

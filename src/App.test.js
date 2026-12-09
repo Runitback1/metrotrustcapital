@@ -1,8 +1,10 @@
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import App from './App';
+import { supabase } from './lib/supabase';
 
 afterEach(() => {
   jest.useRealTimers();
+  jest.restoreAllMocks();
   document.getElementById('initial-home-splash')?.remove();
   document.documentElement.classList.remove('homepage-preloading');
   window.history.replaceState({}, '', '/');
@@ -64,4 +66,52 @@ test('opens the password form when the recovery redirect includes password-reset
 
   expect(screen.getByRole('heading', { name: 'Reset Password' })).toBeInTheDocument();
   expect(screen.getByPlaceholderText('New Password')).toBeInTheDocument();
+});
+
+test('signs out after password recovery and returns the user to login', async () => {
+  jest.useFakeTimers();
+  jest.spyOn(window, 'scrollTo').mockImplementation(() => {});
+  jest.spyOn(window, 'alert').mockImplementation(() => {});
+  jest.spyOn(supabase.auth, 'getSession').mockResolvedValue({
+    data: { session: null },
+    error: null,
+  });
+
+  const updateUser = jest.spyOn(supabase.auth, 'updateUser').mockResolvedValue({
+    data: { user: { email: 'customer@example.com' } },
+    error: null,
+  });
+  const signOut = jest.spyOn(supabase.auth, 'signOut').mockResolvedValue({
+    error: null,
+  });
+
+  window.history.replaceState({}, '', '/?mode=password-reset');
+  render(<App />);
+  await act(async () => {
+    await Promise.resolve();
+    await Promise.resolve();
+  });
+  act(() => {
+    jest.advanceTimersByTime(3000);
+  });
+
+  fireEvent.change(screen.getByPlaceholderText('New Password'), {
+    target: { value: 'NewPassword123!' },
+  });
+  fireEvent.change(screen.getByPlaceholderText('Confirm Password'), {
+    target: { value: 'NewPassword123!' },
+  });
+  await act(async () => {
+    fireEvent.click(screen.getByRole('button', { name: 'Update Password' }));
+    await Promise.resolve();
+    await Promise.resolve();
+  });
+
+  expect(updateUser).toHaveBeenCalledWith({ password: 'NewPassword123!' });
+  expect(signOut).toHaveBeenCalledWith({ scope: 'local' });
+  expect(window.location.pathname).toBe('/login');
+  expect(window.location.search).toBe('');
+  expect(window.location.hash).toBe('');
+  expect(screen.getByPlaceholderText('Email')).toHaveValue('customer@example.com');
+  expect(screen.getByPlaceholderText('Password')).toBeInTheDocument();
 });
