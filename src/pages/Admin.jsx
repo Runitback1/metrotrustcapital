@@ -483,14 +483,14 @@ export default function Admin({ isMobile }) {
         throw new Error("Account approval update did not return a row");
       }
 
-      const { error: welcomeQueueError } = await supabase
-        .from("accounts")
-        .update({
-          welcome_email_status: "awaiting_first_login",
-          welcome_email_attempted_at: null,
-          welcome_email_sent_at: null,
-        })
-        .eq("id", requestAccount.id);
+      const { data: welcomeQueueData, error: welcomeQueueInvokeError } =
+        await supabase.functions.invoke("admin-queue-welcome-email", {
+          body: { accountId: requestAccount.id },
+        });
+      const welcomeQueueError = welcomeQueueInvokeError ||
+        (welcomeQueueData?.queued === true
+          ? null
+          : new Error(welcomeQueueData?.error || "The welcome email could not be queued"));
 
       const { error: passwordSetupError } = await supabase.auth.resetPasswordForEmail(normalizeEmail(requestAccount.email), {
         redirectTo: PASSWORD_RESET_REDIRECT_URL,
@@ -506,7 +506,7 @@ export default function Admin({ isMobile }) {
         return;
       }
       if (welcomeQueueError) {
-        alert(`Account approved and password setup email sent, but the welcome email could not be queued. Apply the welcome email database setup before deploying the updated app. Details: ${welcomeQueueError.message}`);
+        alert(`Account approved and password setup email sent, but the welcome email could not be queued: ${welcomeQueueError.message}`);
         return;
       }
 
@@ -534,6 +534,51 @@ export default function Admin({ isMobile }) {
       alert("Account request rejected.");
     } catch (error) {
       alert("Error rejecting request: " + error.message);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleDeleteAccount = async (account) => {
+    const accountLabel = account.full_name || account.email || "this account";
+    const confirmed = window.confirm(
+      `Permanently delete ${accountLabel} (${account.email || "no email"})?\n\nThis removes the login, account profile, internal transactions, and external transfer history associated with this account. This cannot be undone.`
+    );
+    if (!confirmed) return;
+
+    try {
+      setLoading(true);
+      const { data, error } = await supabase.functions.invoke("admin-delete-account", {
+        body: { accountId: account.id },
+      });
+
+      if (error) throw error;
+      if (data?.deleted !== true) {
+        throw new Error(data?.error || "The account deletion could not be confirmed");
+      }
+
+      const deletedAccountNumber = String(account.account_number || "");
+      setAccounts((current) => current.filter((item) => item.id !== account.id));
+      setApprovalRequests((current) => current.filter((item) => item.id !== account.id));
+      setAllTransactions((current) => current.filter(
+        (transaction) =>
+          String(transaction.sender_account || "") !== deletedAccountNumber &&
+          String(transaction.receiver_account || "") !== deletedAccountNumber
+      ));
+      setExternalTransfers((current) =>
+        current.filter((transfer) => String(transfer.sender_account || "") !== deletedAccountNumber)
+      );
+      if (editingAccount === account.id) {
+        setEditingAccount(null);
+        setEditPassword("");
+      }
+      if (copyHistoryTarget?.id === account.id) {
+        setCopyHistoryTarget(null);
+        setCopyHistorySource("");
+      }
+      alert("The account, login, and associated history were permanently deleted.");
+    } catch (error) {
+      alert("Error deleting account: " + error.message);
     } finally {
       setLoading(false);
     }
@@ -1618,7 +1663,7 @@ export default function Admin({ isMobile }) {
                   </div>
                 </div>
 
-                <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
+                <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
                   {String(req.status || "").toLowerCase() !== "pending approval" && (
                     <div style={{ fontSize: 12, color: colors.textSecondary, fontWeight: 700 }}>
                       {req.status}
@@ -1660,6 +1705,22 @@ export default function Admin({ isMobile }) {
                   </button>
                     </>
                   )}
+                  <button
+                    onClick={() => handleDeleteAccount(req)}
+                    disabled={loading}
+                    style={{
+                      padding: "10px 16px",
+                      borderRadius: 8,
+                      border: "none",
+                      background: colors.error,
+                      color: "white",
+                      fontWeight: 700,
+                      cursor: loading ? "not-allowed" : "pointer",
+                      fontSize: 13,
+                    }}
+                  >
+                    {loading ? "Processing..." : "Delete"}
+                  </button>
                 </div>
               </div>
             ))
@@ -1970,6 +2031,27 @@ export default function Admin({ isMobile }) {
                       </button>
                     )}
                   </div>
+                )}
+                {editingAccount !== acc.id && (
+                  <button
+                    onClick={() => handleDeleteAccount(acc)}
+                    disabled={loading}
+                    style={{
+                      width: "100%",
+                      marginTop: 8,
+                      padding: "10px",
+                      borderRadius: 6,
+                      border: "none",
+                      background: colors.error,
+                      color: "white",
+                      fontWeight: 700,
+                      cursor: loading ? "not-allowed" : "pointer",
+                      fontSize: 13,
+                      opacity: loading ? 0.65 : 1,
+                    }}
+                  >
+                    {loading ? "Deleting..." : "Delete Account & History"}
+                  </button>
                 )}
               </div>
             ))}

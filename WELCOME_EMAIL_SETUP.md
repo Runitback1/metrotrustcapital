@@ -38,8 +38,9 @@ not update the hosted project.** To brand live emails:
    **SMTP** tab controls sent-copy preferences; it does not display the
    server hostname. If Zoho two-factor authentication is enabled, use an
    app-specific password.
-   Also set the Zoho mailbox's display name to `MetroTrust Capital Support` so
-   the API-sent welcome email uses the same visible sender name.
+   In Zoho Mail **Settings > Send Mail As**, set the primary email's outgoing
+   display name to `MetroTrust Capital` for the API-sent welcome email. This
+   is separate from the Supabase Auth SMTP sender name above.
 
 Keep the SMTP password in Supabase's SMTP settings only—never in the React
 app, repository, or this chat. Until custom SMTP is enabled, the sender can

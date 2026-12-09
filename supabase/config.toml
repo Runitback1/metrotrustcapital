@@ -7,5 +7,11 @@ content_path = "./supabase/templates/password-recovery.html"
 [functions.admin-update-email]
 verify_jwt = true
 
+[functions.admin-queue-welcome-email]
+verify_jwt = true
+
+[functions.admin-delete-account]
+verify_jwt = true
+
 [functions.send-account-welcome-email]
 verify_jwt = true
