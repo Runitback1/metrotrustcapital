@@ -48,3 +48,20 @@ test('keeps the first-frame homepage splash visible for three seconds', async ()
   expect(document.getElementById('initial-home-splash')).not.toBeInTheDocument();
   expect(document.documentElement).not.toHaveClass('homepage-preloading');
 });
+
+test('opens the password form when the recovery redirect includes password-reset mode', async () => {
+  jest.useFakeTimers();
+  window.history.replaceState({}, '', '/?mode=password-reset');
+
+  render(<App />);
+  await act(async () => {
+    await Promise.resolve();
+    await Promise.resolve();
+  });
+  act(() => {
+    jest.advanceTimersByTime(3000);
+  });
+
+  expect(screen.getByRole('heading', { name: 'Reset Password' })).toBeInTheDocument();
+  expect(screen.getByPlaceholderText('New Password')).toBeInTheDocument();
+});

@@ -357,7 +357,10 @@ export default function App() {
           recoveryFlowRef.current = true;
           setIsPinRecoveryMode(true);
           setIsRecoveryMode(false);
-        } else if (hasRecoveryTypeInUrl()) {
+        } else if (
+          recoveryMode === "password-reset" ||
+          hasRecoveryTypeInUrl()
+        ) {
           recoveryFlowRef.current = true;
           setIsRecoveryMode(true);
           setIsPinRecoveryMode(false);
