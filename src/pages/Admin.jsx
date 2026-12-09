@@ -4,8 +4,8 @@ import { createClient } from "@supabase/supabase-js";
 import { supabase, SUPABASE_URL, SUPABASE_ANON_KEY } from "../lib/supabase";
 import { formatCurrency } from "../utils/currency";
 
-const ACCOUNT_FIELDS = "id, user_id, full_name, email, account_number, balance, status, opening_date, card_number, expiry_date, cvv, last_seen_at";
-const APPROVAL_ACCOUNT_FIELDS = `${ACCOUNT_FIELDS}, account_origin`;
+const ACCOUNT_FIELDS = "id, user_id, full_name, email, account_number, balance, status, opening_date, card_number, expiry_date, cvv, last_seen_at, account_origin, welcome_email_status";
+const APPROVAL_ACCOUNT_FIELDS = ACCOUNT_FIELDS;
 const TRANSACTION_FIELDS = "id, sender_account, sender_name, receiver_account, receiver_name, amount, description, reference, status, created_at, transaction_date";
 const ACCOUNTS_PAGE_SIZE = 25;
 const AUTOMATED_ACCOUNT_NUMBER = "METROTRUST-AUTOMATED";
@@ -579,6 +579,32 @@ export default function Admin({ isMobile }) {
       alert("The account, login, and associated history were permanently deleted.");
     } catch (error) {
       alert("Error deleting account: " + error.message);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleQueueWelcomeEmail = async (account) => {
+    try {
+      setLoading(true);
+      const { data, error } = await supabase.functions.invoke("admin-queue-welcome-email", {
+        body: { accountId: account.id },
+      });
+
+      if (error) throw error;
+      if (data?.queued !== true) {
+        throw new Error(data?.error || "The welcome email could not be queued");
+      }
+
+      const markQueued = (item) =>
+        item.id === account.id
+          ? { ...item, welcome_email_status: "awaiting_first_login" }
+          : item;
+      setAccounts((current) => current.map(markQueued));
+      setApprovalRequests((current) => current.map(markQueued));
+      alert("The welcome email is queued and will be sent after the account holder's next normal sign-in.");
+    } catch (error) {
+      alert("Error queuing welcome email: " + error.message);
     } finally {
       setLoading(false);
     }
@@ -2053,6 +2079,31 @@ export default function Admin({ isMobile }) {
                     {loading ? "Deleting..." : "Delete Account & History"}
                   </button>
                 )}
+                {editingAccount !== acc.id &&
+                  acc.account_origin === "user_pending_approval" &&
+                  !["sent", "awaiting_first_login", "sending"].includes(
+                    String(acc.welcome_email_status || "").toLowerCase()
+                  ) && (
+                    <button
+                      onClick={() => handleQueueWelcomeEmail(acc)}
+                      disabled={loading}
+                      style={{
+                        width: "100%",
+                        marginTop: 8,
+                        padding: "10px",
+                        borderRadius: 6,
+                        border: `1px solid ${colors.primary}`,
+                        background: "transparent",
+                        color: colors.primary,
+                        fontWeight: 700,
+                        cursor: loading ? "not-allowed" : "pointer",
+                        fontSize: 13,
+                        opacity: loading ? 0.65 : 1,
+                      }}
+                    >
+                      {loading ? "Queuing..." : "Retry Welcome Email Queue"}
+                    </button>
+                  )}
               </div>
             ))}
           </div>

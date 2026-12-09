@@ -104,6 +104,9 @@ email arrives afterward.
 The function verifies the signed-in user, checks that their account is active
 and queued, and records send status. Failed attempts return to the queue and
 are retried on a later sign-in. A stale in-progress attempt can also be retried.
+For an approved customer account that could not be queued during approval, use
+**Retry Welcome Email Queue** in Admin > Accounts; it will send after their
+next normal sign-in.
 
 ## Welcome email copy
 

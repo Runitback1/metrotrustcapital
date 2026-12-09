@@ -54,7 +54,7 @@ Deno.serve(async (request) => {
   });
   const { data: account, error: accountError } = await adminClient
     .from("accounts")
-    .select("id, status")
+    .select("id, status, welcome_email_status")
     .eq("id", accountId)
     .maybeSingle();
 
@@ -65,6 +65,15 @@ Deno.serve(async (request) => {
   if (!account) return json({ error: "Account not found" }, 404);
   if (String(account.status || "").toLowerCase() !== "active") {
     return json({ error: "Only active accounts can be queued for a welcome email" }, 409);
+  }
+  if (account.welcome_email_status === "sent") {
+    return json({ error: "The welcome email has already been sent" }, 409);
+  }
+  if (account.welcome_email_status === "awaiting_first_login") {
+    return json({ queued: true, alreadyQueued: true });
+  }
+  if (account.welcome_email_status === "sending") {
+    return json({ error: "The welcome email is already being sent" }, 409);
   }
 
   const { error: updateError } = await adminClient

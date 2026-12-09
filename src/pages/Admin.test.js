@@ -16,6 +16,8 @@ const mockAccount = {
   expiry_date: null,
   cvv: null,
   last_seen_at: null,
+  account_origin: "admin_created",
+  welcome_email_status: "not_applicable",
 };
 
 let mockApprovalRequest = null;
@@ -68,6 +70,8 @@ const renderAdmin = () =>
 
 beforeEach(() => {
   mockApprovalRequest = null;
+  mockAccount.account_origin = "admin_created";
+  mockAccount.welcome_email_status = "not_applicable";
   supabase.from.mockImplementation((table) => createQuery(table));
   supabase.functions.invoke.mockResolvedValue({ data: { deleted: true }, error: null });
   supabase.auth.resetPasswordForEmail.mockResolvedValue({ error: null });
@@ -127,5 +131,23 @@ test("queues the welcome email through the admin function after approval", async
   expect(supabase.auth.resetPasswordForEmail).toHaveBeenCalledWith(
     mockApprovalRequest.email,
     expect.objectContaining({ redirectTo: expect.stringContaining("mode=password-reset") })
+  );
+});
+
+test("allows retrying a failed queue for an approved customer account", async () => {
+  mockAccount.account_origin = "user_pending_approval";
+  supabase.functions.invoke.mockResolvedValue({ data: { queued: true }, error: null });
+  renderAdmin();
+
+  fireEvent.click(await screen.findByRole("button", { name: "Retry Welcome Email Queue" }));
+
+  await waitFor(() => {
+    expect(supabase.functions.invoke).toHaveBeenCalledWith("admin-queue-welcome-email", {
+      body: { accountId: mockAccount.id },
+    });
+    expect(screen.queryByRole("button", { name: "Retry Welcome Email Queue" })).not.toBeInTheDocument();
+  });
+  expect(window.alert).toHaveBeenCalledWith(
+    expect.stringContaining("next normal sign-in")
   );
 });
