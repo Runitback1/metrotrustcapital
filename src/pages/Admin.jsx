@@ -2,7 +2,6 @@ import { useContext, useEffect, useState } from "react";
 import { ThemeContext } from "../context/ThemeContext";
 import { createClient } from "@supabase/supabase-js";
 import { supabase, SUPABASE_URL, SUPABASE_ANON_KEY } from "../lib/supabase";
-import { sendTransactionReceipt } from "../services/transactionReceiptService";
 import { formatCurrency } from "../utils/currency";
 
 const ACCOUNT_FIELDS = "id, user_id, full_name, email, account_number, balance, status, opening_date, card_number, expiry_date, cvv, last_seen_at, account_origin, welcome_email_status";
@@ -997,7 +996,7 @@ export default function Admin({ isMobile }) {
         throw balanceUpdate.error || transferUpdate.error;
       }
 
-      const { data: transactionRecord, error: transactionError } = await insertTransactionRecord({
+      const { error: transactionError } = await insertTransactionRecord({
         sender_account: transfer.sender_account,
         sender_name: transfer.sender_name,
         receiver_account: transfer.external_account,
@@ -1006,7 +1005,8 @@ export default function Admin({ isMobile }) {
         description: `External transfer to ${transfer.bank_name}`,
         reference: "EXT-" + Math.floor(100000 + Math.random() * 900000),
         status: "Completed",
-      }, true);
+        external_transfer_id: String(transferId),
+      });
 
       if (transactionError) {
         const { error: balanceRollbackError } = await supabase
@@ -1029,21 +1029,7 @@ export default function Admin({ isMobile }) {
         throw transactionError;
       }
 
-      const receiptSent = transactionRecord?.id
-        ? await sendTransactionReceipt({
-            transactionId: transactionRecord.id,
-            transferId,
-          })
-        : false;
-      if (!transactionRecord?.id) {
-        console.error("Could not send external transfer receipt: transaction ID was not returned");
-      }
-
-      alert(
-        receiptSent
-          ? "Transfer approved. A receipt email has been sent to the sender."
-          : "Transfer approved, but the receipt email could not be sent."
-      );
+      alert("Transfer approved");
       setExternalTransfers((current) =>
         current.map((item) => (item.id === transferId ? { ...item, status: "Approved" } : item))
       );

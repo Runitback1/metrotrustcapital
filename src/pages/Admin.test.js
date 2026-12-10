@@ -23,6 +23,7 @@ const mockAccount = {
 let mockApprovalRequest = null;
 let mockAccounts = [mockAccount];
 let mockExternalTransfers = [];
+let mockInsertedTransactions = [];
 
 jest.mock("@supabase/supabase-js", () => ({
   createClient: () => ({ auth: { signUp: jest.fn() } }),
@@ -46,6 +47,9 @@ const createQuery = (table) => {
     update: jest.fn(() => query),
     insert: jest.fn((rows) => {
       insertedRow = rows?.[0] || null;
+      if (table === "transactions" && insertedRow) {
+        mockInsertedTransactions.push(insertedRow);
+      }
       return query;
     }),
     not: jest.fn(() => query),
@@ -87,6 +91,7 @@ beforeEach(() => {
   mockApprovalRequest = null;
   mockAccounts = [mockAccount];
   mockExternalTransfers = [];
+  mockInsertedTransactions = [];
   mockAccount.account_origin = "admin_created";
   mockAccount.welcome_email_status = "not_applicable";
   supabase.from.mockImplementation((table) => createQuery(table));
@@ -196,9 +201,9 @@ test("allows retrying a failed queue for an approved customer account", async ()
   );
 });
 
-test("sends an external transaction receipt after admin approval", async () => {
+test("marks an approved external transaction for automatic receipt delivery", async () => {
   const transfer = {
-    id: "external-transfer-id",
+    id: "123",
     sender_account: mockAccount.account_number,
     sender_name: mockAccount.full_name,
     beneficiary_name: "External Beneficiary",
@@ -209,21 +214,21 @@ test("sends an external transaction receipt after admin approval", async () => {
     created_at: "2026-12-10T00:00:00.000Z",
   };
   mockExternalTransfers = [transfer];
-  supabase.functions.invoke.mockResolvedValue({ data: { sent: true }, error: null });
   renderAdmin();
 
   fireEvent.click(await screen.findByRole("button", { name: /External Transfers/ }));
   fireEvent.click(await screen.findByRole("button", { name: "Approve" }));
 
   await waitFor(() => {
-    expect(supabase.functions.invoke).toHaveBeenCalledWith("send-transaction-receipt", {
-      body: {
-        transactionId: "transaction-record-id",
-        transferId: transfer.id,
-      },
-    });
-    expect(window.alert).toHaveBeenCalledWith(
-      "Transfer approved. A receipt email has been sent to the sender."
+    expect(mockInsertedTransactions).toHaveLength(1);
+    expect(mockInsertedTransactions[0]).toEqual(expect.objectContaining({
+      external_transfer_id: transfer.id,
+      status: "Completed",
+    }));
+    expect(supabase.functions.invoke).not.toHaveBeenCalledWith(
+      "send-transaction-receipt",
+      expect.anything()
     );
+    expect(window.alert).toHaveBeenCalledWith("Transfer approved");
   });
 });

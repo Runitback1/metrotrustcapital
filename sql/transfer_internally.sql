@@ -158,6 +158,7 @@ BEGIN
       description,
       reference,
       status,
+      receipt_notification_enabled,
       transaction_date
     ) VALUES (
       v_sender.account_number::text,
@@ -168,6 +169,7 @@ BEGIN
       COALESCE(NULLIF(btrim(p_description), ''), 'Internal Transfer'),
       v_reference,
       'Completed',
+      true,
       CURRENT_DATE
     );
   ELSE
@@ -179,7 +181,8 @@ BEGIN
       amount,
       description,
       reference,
-      status
+      status,
+      receipt_notification_enabled
     ) VALUES (
       v_sender.account_number::text,
       v_sender.full_name,
@@ -188,7 +191,8 @@ BEGIN
       p_amount,
       COALESCE(NULLIF(btrim(p_description), ''), 'Internal Transfer'),
       v_reference,
-      'Completed'
+      'Completed',
+      true
     );
   END IF;
 

@@ -56,38 +56,24 @@ afterEach(() => {
   jest.restoreAllMocks();
 });
 
-test("sends a receipt after an internal transfer completes", async () => {
+test("completes internal transfers without relying on a client-side email request", async () => {
   const onTransferComplete = renderTransfers();
   enterInternalTransfer();
 
   await waitFor(() => {
-    expect(supabase.functions.invoke).toHaveBeenCalledWith("send-transaction-receipt", {
-      body: { transactionId: "transaction-id" },
-    });
-    expect(window.alert).toHaveBeenCalledWith(
-      "Internal transfer completed successfully. A receipt email has been sent."
-    );
+    expect(supabase.rpc).toHaveBeenCalledWith("transfer_internally", expect.any(Object));
+    expect(supabase.functions.invoke).not.toHaveBeenCalled();
+    expect(window.alert).toHaveBeenCalledWith("Internal transfer completed successfully!");
     expect(onTransferComplete).toHaveBeenCalled();
   });
 });
 
-test("keeps a completed internal transfer successful when receipt email fails", async () => {
-  const consoleError = jest.spyOn(console, "error").mockImplementation(() => {});
-  supabase.functions.invoke.mockResolvedValue({
-    data: null,
-    error: { message: "Email service unavailable" },
-  });
+test("does not block an internal transfer on the browser email service", async () => {
   renderTransfers();
   enterInternalTransfer();
 
   await waitFor(() => {
-    expect(window.alert).toHaveBeenCalledWith(
-      "Internal transfer completed successfully, but the receipt email could not be sent."
-    );
+    expect(supabase.rpc).toHaveBeenCalled();
+    expect(supabase.functions.invoke).not.toHaveBeenCalled();
   });
-  expect(supabase.rpc).toHaveBeenCalledWith("transfer_internally", expect.any(Object));
-  expect(consoleError).toHaveBeenCalledWith(
-    "Could not send transaction receipt:",
-    "Email service unavailable"
-  );
 });

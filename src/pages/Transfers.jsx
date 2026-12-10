@@ -1,7 +1,6 @@
 import { useContext, useState } from "react";
 import { ThemeContext } from "../context/ThemeContext";
 import { supabase } from "../lib/supabase";
-import { sendTransactionReceipt } from "../services/transactionReceiptService";
 import { formatCurrency } from "../utils/currency";
 
 const MAINTENANCE_MESSAGE =
@@ -78,7 +77,7 @@ export default function Transfers({
 
     setLoading(true);
     try {
-      const { data: transactionReference, error } = await supabase.rpc("transfer_internally", {
+      const { error } = await supabase.rpc("transfer_internally", {
         p_sender_account: String(accountNumber || "").trim(),
         p_recipient_account: recipientAccountNumber,
         p_amount: amt,
@@ -88,37 +87,7 @@ export default function Transfers({
 
       if (error) throw error;
 
-      const normalizedReference = String(transactionReference || "").trim();
-      let transactionId = "";
-      if (normalizedReference) {
-        try {
-          const { data: transaction, error: transactionLookupError } = await supabase
-            .from("transactions")
-            .select("id")
-            .eq("reference", normalizedReference)
-            .eq("sender_account", String(accountNumber || "").trim())
-            .maybeSingle();
-          if (transactionLookupError) {
-            console.error("Could not find completed transaction for receipt:", transactionLookupError.message);
-          } else {
-            transactionId = String(transaction?.id || "");
-          }
-        } catch (lookupError) {
-          console.error("Could not find completed transaction for receipt:", lookupError);
-        }
-      } else {
-        console.error("Could not find completed transaction for receipt: transaction reference was not returned");
-      }
-
-      const receiptSent = transactionId
-        ? await sendTransactionReceipt({ transactionId })
-        : false;
-
-      alert(
-        receiptSent
-          ? "Internal transfer completed successfully. A receipt email has been sent."
-          : "Internal transfer completed successfully, but the receipt email could not be sent."
-      );
+      alert("Internal transfer completed successfully!");
       setInternalAmount("0.00");
       setInternalRecipient("");
       setInternalDescription("");

@@ -110,18 +110,34 @@ next normal sign-in.
 
 ## Transaction receipt emails
 
-The transaction receipt function uses the same server-side Zoho API secrets as
-the welcome email. Apply
-[`sql/add_transaction_receipt_email_tracking.sql`](./sql/add_transaction_receipt_email_tracking.sql)
-before deploying it. Internal receipts are sent to the sender after the
-internal transfer completes; external receipts are sent to the sender after
-Admin approves the transfer. The email omits balances, transfer PINs, routing
-details, and full account numbers. A mail delivery failure does not undo a
-completed transfer; the app reports the email failure separately.
+Receipt delivery is queued by the database when an eligible transaction is
+committed. Internal transfers use the updated
+[`sql/transfer_internally.sql`](./sql/transfer_internally.sql) function;
+approved external transfers are correlated with their approved transfer
+records. A database retry job retries pending or failed email attempts, so
+delivery does not depend on the browser being open or refreshed. Failed sends
+are retried up to five times, while transaction completion remains unaffected.
 
-After applying the SQL change, deploy the Edge Function with
-`npx supabase functions deploy send-transaction-receipt`. The function requires
-the same Zoho API secrets listed above and has JWT verification enabled.
+Apply
+[`sql/add_transaction_receipt_email_tracking.sql`](./sql/add_transaction_receipt_email_tracking.sql)
+and then
+[`sql/enable_automatic_transaction_receipts.sql`](./sql/enable_automatic_transaction_receipts.sql)
+in the Supabase SQL Editor. Also run the updated
+[`sql/transfer_internally.sql`](./sql/transfer_internally.sql) so already-open
+app tabs use the receipt-enabled internal transfer RPC.
+
+In addition to the Zoho API secrets above, configure the same high-entropy
+`RECEIPT_DISPATCH_TOKEN` as a Supabase Edge Function secret and as the Vault
+secret named `metrotrust_receipt_dispatch_token`. Do not commit or log this
+token. The database uses it to call the receipt worker, whose JWT verification
+is disabled for database-to-function requests; the worker rejects requests
+without the matching token. User-initiated legacy calls still require a valid
+Supabase session and sender/admin authorization.
+
+Deploy the worker with
+`npx supabase functions deploy send-transaction-receipt`. Receipts go only to
+the sender and omit balances, transfer PINs, routing details, and full account
+numbers. A receipt delivery failure does not undo a completed transaction.
 
 ## Welcome email copy
 
