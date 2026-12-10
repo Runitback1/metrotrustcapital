@@ -22,6 +22,7 @@ const mockAccount = {
 
 let mockApprovalRequest = null;
 let mockAccounts = [mockAccount];
+let mockExternalTransfers = [];
 
 jest.mock("@supabase/supabase-js", () => ({
   createClient: () => ({ auth: { signUp: jest.fn() } }),
@@ -39,9 +40,14 @@ jest.mock("../lib/supabase", () => ({
 
 const createQuery = (table) => {
   let limit;
+  let insertedRow = null;
   const query = {
     select: jest.fn(() => query),
     update: jest.fn(() => query),
+    insert: jest.fn((rows) => {
+      insertedRow = rows?.[0] || null;
+      return query;
+    }),
     not: jest.fn(() => query),
     order: jest.fn(() => query),
     limit: jest.fn((value) => {
@@ -49,10 +55,18 @@ const createQuery = (table) => {
       return query;
     }),
     eq: jest.fn(() => query),
+    single: jest.fn(() =>
+      Promise.resolve({
+        data: table === "accounts"
+          ? { balance: 100 }
+          : { id: "transaction-record-id", ...insertedRow },
+        error: null,
+      })
+    ),
     range: jest.fn(() => Promise.resolve({ data: mockAccounts, error: null })),
     then: (resolve, reject) => {
       const data = table === "external_transfers"
-        ? []
+        ? mockExternalTransfers
         : limit === 500
           ? (mockApprovalRequest ? [mockApprovalRequest] : [])
           : mockAccounts;
@@ -72,6 +86,7 @@ const renderAdmin = () =>
 beforeEach(() => {
   mockApprovalRequest = null;
   mockAccounts = [mockAccount];
+  mockExternalTransfers = [];
   mockAccount.account_origin = "admin_created";
   mockAccount.welcome_email_status = "not_applicable";
   supabase.from.mockImplementation((table) => createQuery(table));
@@ -179,4 +194,36 @@ test("allows retrying a failed queue for an approved customer account", async ()
   expect(window.alert).toHaveBeenCalledWith(
     expect.stringContaining("next normal sign-in")
   );
+});
+
+test("sends an external transaction receipt after admin approval", async () => {
+  const transfer = {
+    id: "external-transfer-id",
+    sender_account: mockAccount.account_number,
+    sender_name: mockAccount.full_name,
+    beneficiary_name: "External Beneficiary",
+    bank_name: "Example Bank",
+    external_account: "987654321",
+    amount: 25,
+    status: "Pending",
+    created_at: "2026-12-10T00:00:00.000Z",
+  };
+  mockExternalTransfers = [transfer];
+  supabase.functions.invoke.mockResolvedValue({ data: { sent: true }, error: null });
+  renderAdmin();
+
+  fireEvent.click(await screen.findByRole("button", { name: /External Transfers/ }));
+  fireEvent.click(await screen.findByRole("button", { name: "Approve" }));
+
+  await waitFor(() => {
+    expect(supabase.functions.invoke).toHaveBeenCalledWith("send-transaction-receipt", {
+      body: {
+        transactionId: "transaction-record-id",
+        transferId: transfer.id,
+      },
+    });
+    expect(window.alert).toHaveBeenCalledWith(
+      "Transfer approved. A receipt email has been sent to the sender."
+    );
+  });
 });

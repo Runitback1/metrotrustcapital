@@ -15,3 +15,6 @@ verify_jwt = true
 
 [functions.send-account-welcome-email]
 verify_jwt = true
+
+[functions.send-transaction-receipt]
+verify_jwt = true

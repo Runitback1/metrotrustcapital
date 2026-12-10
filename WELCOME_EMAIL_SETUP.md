@@ -108,6 +108,21 @@ For an approved customer account that could not be queued during approval, use
 **Retry Welcome Email Queue** in Admin > Accounts; it will send after their
 next normal sign-in.
 
+## Transaction receipt emails
+
+The transaction receipt function uses the same server-side Zoho API secrets as
+the welcome email. Apply
+[`sql/add_transaction_receipt_email_tracking.sql`](./sql/add_transaction_receipt_email_tracking.sql)
+before deploying it. Internal receipts are sent to the sender after the
+internal transfer completes; external receipts are sent to the sender after
+Admin approves the transfer. The email omits balances, transfer PINs, routing
+details, and full account numbers. A mail delivery failure does not undo a
+completed transfer; the app reports the email failure separately.
+
+After applying the SQL change, deploy the Edge Function with
+`npx supabase functions deploy send-transaction-receipt`. The function requires
+the same Zoho API secrets listed above and has JWT verification enabled.
+
 ## Welcome email copy
 
 **Subject:** Welcome to MetroTrust Capital
