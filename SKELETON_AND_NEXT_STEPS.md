@@ -1,6 +1,9 @@
 # Reusable Skeleton Workflow
 
 This project can be reused as a starter for future projects.
+The skeleton is a source-code copy, not a copy of MetroTrust customer accounts,
+transaction data, provider secrets, or production credentials. Create new
+Supabase, Zoho, hosting, and domain resources for each new project.
 
 ## Create a clean skeleton copy
 
@@ -21,6 +24,8 @@ What it excludes automatically:
 - node_modules
 - build output
 - env files
+- local Supabase/Vercel credentials and caches
+- backups and temporary logs
 - temporary zip/artifact files
 
 What it adds:
@@ -40,6 +45,9 @@ Then update:
 - support email/domain
 - Supabase project URL/keys
 - SEO metadata in public/index.html
+
+The script will not overwrite a non-empty output folder. Keep MetroTrust's
+production keys and customer data out of any new starter project.
 
 ## Zoho Mail next checklist
 

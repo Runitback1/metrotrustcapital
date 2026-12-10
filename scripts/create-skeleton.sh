@@ -7,14 +7,28 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 APP_DIR="$(cd "${SCRIPT_DIR}/.." && pwd)"
 OUTPUT_DIR="${1:-${APP_DIR}/../metrotrust-app-skeleton}"
 
-mkdir -p "${OUTPUT_DIR}"
+if [[ -e "${OUTPUT_DIR}" ]]; then
+  if [[ ! -d "${OUTPUT_DIR}" ]] || [[ -n "$(find "${OUTPUT_DIR}" -mindepth 1 -maxdepth 1 -print -quit)" ]]; then
+    echo "Refusing to overwrite a non-empty output path: ${OUTPUT_DIR}" >&2
+    exit 1
+  fi
+else
+  mkdir -p "${OUTPUT_DIR}"
+fi
 
-rsync -a --delete \
+rsync -a \
   --exclude ".git" \
   --exclude "node_modules" \
   --exclude "build" \
   --exclude ".env" \
   --exclude ".env.*" \
+  --exclude "supabase/.temp" \
+  --exclude "supabase/.branches" \
+  --exclude "backups" \
+  --exclude ".vercel" \
+  --exclude ".netlify" \
+  --exclude ".firebase" \
+  --exclude ".npmrc" \
   --exclude "src.zip" \
   --exclude ".DS_Store" \
   "${APP_DIR}/" "${OUTPUT_DIR}/"

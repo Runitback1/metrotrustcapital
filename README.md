@@ -87,3 +87,10 @@ transaction records directly while keeping internal transfers atomic.
 
 See [`WELCOME_EMAIL_SETUP.md`](./WELCOME_EMAIL_SETUP.md) for the Zoho Mail
 welcome-email setup, database change, and deployment order.
+
+### Project backup and reuse
+
+See [`BACKUP_AND_RESTORE.md`](./BACKUP_AND_RESTORE.md) to create a safe local
+backup and [`SKELETON_AND_NEXT_STEPS.md`](./SKELETON_AND_NEXT_STEPS.md) to make
+a clean starter copy for a future project. Backup archives exclude local
+credentials; keep production secrets in a password manager/provider vault.

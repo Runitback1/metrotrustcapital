@@ -16,17 +16,37 @@ tar -czf "${OUT_DIR}/metrotrust-app-${STAMP}.tar.gz" \
   --exclude='build' \
   --exclude='backups' \
   --exclude='.DS_Store' \
+  --exclude='.env*' \
+  --exclude='*/.env*' \
+  --exclude='supabase/.temp' \
+  --exclude='*/supabase/.temp' \
+  --exclude='supabase/.branches' \
+  --exclude='*/supabase/.branches' \
+  --exclude='.vercel' \
+  --exclude='*/.vercel' \
+  --exclude='.netlify' \
+  --exclude='*/.netlify' \
+  --exclude='.firebase' \
+  --exclude='*/.firebase' \
+  --exclude='.npmrc' \
+  --exclude='*/.npmrc' \
+  --exclude='*.pem' \
+  --exclude='*.p12' \
+  --exclude='*.pfx' \
+  --exclude='*.key' \
+  --exclude='*.log' \
+  --exclude='src.zip' \
   -C "${APP_DIR}" .
 
 echo "Creating git bundle..."
 git -C "${APP_DIR}" bundle create "${OUT_DIR}/metrotrust-app-${STAMP}.bundle" --all
 
-echo "Creating SQL restore snapshot from local sql/*.sql..."
-mkdir -p "${OUT_DIR}/sql"
-if ls "${APP_DIR}"/sql/*.sql >/dev/null 2>&1; then
-  cat "${APP_DIR}"/sql/*.sql > "${OUT_DIR}/sql/local-schema-snapshot.sql"
+echo "Copying local SQL setup scripts..."
+mkdir -p "${OUT_DIR}/sql/local-sql-scripts"
+if compgen -G "${APP_DIR}/sql/*.sql" >/dev/null; then
+  cp "${APP_DIR}"/sql/*.sql "${OUT_DIR}/sql/local-sql-scripts/"
 else
-  : > "${OUT_DIR}/sql/local-schema-snapshot.sql"
+  rmdir "${OUT_DIR}/sql/local-sql-scripts"
 fi
 
 echo "Attempting live Supabase schema export (if CLI is installed and project is linked)..."
@@ -44,5 +64,6 @@ else
 fi
 
 echo "Backup complete: ${OUT_DIR}"
+echo "Excluded environment files, local cloud credentials/cache, private keys, logs, dependencies, and build output."
 echo "Files:"
 ls -1 "${OUT_DIR}"
