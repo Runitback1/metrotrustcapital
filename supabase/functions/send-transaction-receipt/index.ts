@@ -36,6 +36,18 @@ const formatCurrency = (amount: number) =>
     currency: "USD",
   }).format(amount);
 
+const getLogoUrl = () => {
+  const configuredAppUrl = Deno.env.get("METROTRUST_APP_URL") || "https://metrotrustcapital.com";
+  const appUrl = new URL(configuredAppUrl);
+  if (appUrl.protocol !== "https:" || appUrl.username || appUrl.password) {
+    throw new Error("Receipt logo URL must use a public HTTPS origin");
+  }
+  appUrl.pathname = "/";
+  appUrl.search = "";
+  appUrl.hash = "";
+  return new URL("/metrotrust-logo-512.png", appUrl).toString();
+};
+
 const tokensMatch = (provided: string, expected: string) => {
   if (provided.length !== expected.length) return false;
   let difference = 0;
@@ -50,6 +62,7 @@ const buildReceiptEmail = ({
   recipientName,
   isExternal,
   externalTransfer,
+  logoUrl,
 }: {
   transaction: {
     sender_account: string;
@@ -66,6 +79,7 @@ const buildReceiptEmail = ({
     beneficiary_name: string;
     bank_name: string;
   } | null;
+  logoUrl: string;
 }) => {
   const firstName = escapeHtml(recipientName.trim().split(/\s+/)[0] || "Valued Customer");
   const amount = escapeHtml(formatCurrency(transaction.amount));
@@ -92,7 +106,14 @@ const buildReceiptEmail = ({
 <html lang="en">
   <body style="margin:0;padding:24px;background:#f3f5f8;font-family:Arial,Helvetica,sans-serif;color:#172033;">
     <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="max-width:640px;margin:0 auto;background:#ffffff;border-radius:12px;overflow:hidden;">
-      <tr><td style="padding:24px 28px 8px;font-size:18px;font-weight:700;color:#142744;">MetroTrust Capital</td></tr>
+      <tr><td style="padding:24px 28px 8px;">
+        <table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center">
+          <tr>
+            <td valign="middle"><img src="${escapeHtml(logoUrl)}" alt="MetroTrust Capital logo" width="48" height="48" style="display:block;width:48px;height:48px;border:0;"></td>
+            <td valign="middle" style="padding-left:12px;font-size:18px;font-weight:700;color:#142744;">MetroTrust Capital</td>
+          </tr>
+        </table>
+      </td></tr>
       <tr><td style="padding:16px 28px 28px;font-size:15px;line-height:1.6;">
         <p>Dear ${firstName},</p>
         <p>Your ${isExternal ? "external" : "internal"} transfer was completed successfully.</p>
@@ -391,6 +412,7 @@ Deno.serve(async (request) => {
       },
       recipientName: String(senderAccount.full_name || ""),
       isExternal: Boolean(externalTransfer),
+      logoUrl: getLogoUrl(),
       externalTransfer: externalTransfer
         ? {
             beneficiary_name: externalTransfer.beneficiary_name,

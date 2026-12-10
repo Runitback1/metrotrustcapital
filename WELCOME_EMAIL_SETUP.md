@@ -138,6 +138,9 @@ Deploy the worker with
 `npx supabase functions deploy send-transaction-receipt`. Receipts go only to
 the sender and omit balances, transfer PINs, routing details, and full account
 numbers. A receipt delivery failure does not undo a completed transaction.
+The receipt header includes the MetroTrust Capital logo hosted at the public
+site's `metrotrust-logo-512.png` asset; the brand name remains visible if an
+email client blocks remote images.
 
 ## Welcome email copy
 
